@@ -46,6 +46,10 @@ The fix is a GitOps repo, or at least a token, per client. Phase 2 discusses it.
    ```
    The script refuses names that already exist or aren't short lowercase DNS labels.
 2. Watch Argo CD create `verizon-tenant`, `verizon-dev`, … `cvs-prod` (https://argocd.localtest.me).
+   The env apps need the client's AppProject, which the tenant app creates. If `tenant-envs` reports
+   `references project … which does not exist`, nudge it once the projects exist:
+   `kubectl -n argocd annotate applicationset tenant-envs argocd.argoproj.io/application-set-refresh=true --overwrite`.
+   `<client>-prod` shows `Unknown` until the client's first prod release creates `env/<client>/prod`.
 3. Give each new Kargo Project its git credential. Reuse the token you gave Home Depot, without printing it:
    ```bash
    for c in verizon cvs; do
@@ -53,6 +57,9 @@ The fix is a GitOps repo, or at least a token, per client. Phase 2 discusses it.
        | jq --arg ns "$c" '.metadata |= {name, namespace: $ns, labels}' | kubectl apply -f -
    done
    ```
+   Do this as soon as the namespaces `verizon` and `cvs` exist. If Kargo's first auto-promotion ran before the
+   credential arrived, the Stage shows `could not read Username for 'https://github.com'`: promote the same
+   Freight again from the UI (or `kargo promote`). Auto-promotion doesn't retry a Freight that failed.
 4. Within a couple of minutes Kargo promotes the current dev and release builds into each client's dev and stage:
    https://app.dev.verizon.localtest.me, https://app.stage.cvs.localtest.me.
    Prod stays empty until an FDE promotes after the soak.
