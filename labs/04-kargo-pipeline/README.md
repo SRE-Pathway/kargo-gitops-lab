@@ -29,6 +29,11 @@ The `promote` task:
 
 So `main` describes *how* the app is configured, and each env branch records *what was released*. Run `git log origin/env/homedepot/prod` to read prod's release history. If nine Stages (three clients × three envs) pushed to `main`, every promotion would move every Application and Kargo's health checks would flap.
 
+**Gotcha: a config change on `main` doesn't deploy by itself.** The env branches are rendered at promotion time.
+If you fix the overlay or base on `main` (say, a securityContext), each env picks it up only at its next promotion.
+To apply it now, promote the Freight the Stage already runs: in the UI, open the Stage's current Freight and choose **Promote**, or run
+`kargo promote --project homedepot --stage dev --freight <current>`. Prod still goes through the soak.
+
 ### The soak
 
 Stage `prod` asks for Freight from Warehouse `main` **through** Stage `stage`, with `requiredSoakTime: 30m`.
