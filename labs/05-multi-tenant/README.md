@@ -40,11 +40,11 @@ The fix is a GitOps repo, or at least a token, per client. Phase 2 discusses it.
 
 1. Onboard two clients:
    ```bash
-   scripts/new-client.sh verizon
-   scripts/new-client.sh cvs
+   scripts/new-client.sh verizon --fde vic@verizon.lab
+   scripts/new-client.sh cvs --fde carl@cvs.lab
    git add clients platform/gateway && git commit -m "onboard verizon and cvs" && git push
    ```
-   The script refuses names that already exist or aren't short lowercase DNS labels.
+   The script refuses names that already exist or aren't short lowercase DNS labels, and requires the client's FDE (used in Lab 06).
 2. Watch Argo CD create `verizon-tenant`, `verizon-dev`, … `cvs-prod` (https://argocd.localtest.me).
    The env apps need the client's AppProject, which the tenant app creates. If `tenant-envs` reports
    `references project … which does not exist`, nudge it once the projects exist:
