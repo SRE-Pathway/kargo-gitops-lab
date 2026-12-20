@@ -1,0 +1,12 @@
+# One namespace per environment. The tenant label decides which Gateway listener may serve them.
+apiVersion: v1
+kind: Namespace
+metadata: { name: homedepot-dev, labels: { tenant: homedepot, env: dev } }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: homedepot-stage, labels: { tenant: homedepot, env: stage } }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: homedepot-prod, labels: { tenant: homedepot, env: prod } }

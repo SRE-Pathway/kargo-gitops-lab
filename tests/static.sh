@@ -7,7 +7,7 @@ fail=0
 echo "== render + kubeconform =="
 while IFS= read -r k; do
   dir="$(dirname "$k")"
-  case "$dir" in ./clients/_template*) continue;; esac
+  case "$dir" in ./clients/_template*|*/components/*) continue;; esac  # components only render inside an overlay
   if ! out="$(kubectl kustomize "$dir" 2>&1)"; then
     echo "FAIL render $dir: $out"; fail=1; continue
   fi

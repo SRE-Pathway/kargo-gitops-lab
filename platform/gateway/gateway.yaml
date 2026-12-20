@@ -20,3 +20,13 @@ spec:
         namespaces:
           from: Selector
           selector: { matchLabels: { platform: "true" } }
+    - name: client-homedepot
+      protocol: HTTPS
+      port: 443
+      hostname: "*.homedepot.localtest.me"
+      tls:
+        certificateRefs: [{ name: tls-homedepot }]
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector: { matchLabels: { tenant: homedepot } }

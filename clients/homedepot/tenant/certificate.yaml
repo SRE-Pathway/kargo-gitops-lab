@@ -1,0 +1,13 @@
+# A TLS wildcard covers exactly one DNS label, so each environment needs its own wildcard.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: tls-homedepot
+  namespace: gateway
+spec:
+  secretName: tls-homedepot
+  dnsNames:
+    - "*.dev.homedepot.localtest.me"
+    - "*.stage.homedepot.localtest.me"
+    - "*.prod.homedepot.localtest.me"
+  issuerRef: { kind: ClusterIssuer, name: lab-ca }

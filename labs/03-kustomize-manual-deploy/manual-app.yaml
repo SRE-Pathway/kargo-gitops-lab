@@ -1,0 +1,16 @@
+# A hand-made Application, for this lab only. It deploys whatever the dev overlay says on main.
+# Lab 04 replaces it with Kargo-driven apps that track rendered branches; delete it at the end of this lab.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: homedepot-dev-manual
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/SRE-Pathway/kargo-gitops-lab.git
+    targetRevision: main
+    path: clients/homedepot/app/overlays/dev
+  destination: { server: https://kubernetes.default.svc, namespace: homedepot-dev }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
