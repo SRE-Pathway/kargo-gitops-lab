@@ -1,0 +1,18 @@
+# GatewayClass, Gateway, NodePort Service, CA ClusterIssuer, platform certificate and UI routes.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: gateway-config
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "1"
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/SRE-Pathway/kargo-gitops-lab.git
+    targetRevision: main
+    path: platform/gateway
+  destination: { server: https://kubernetes.default.svc }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

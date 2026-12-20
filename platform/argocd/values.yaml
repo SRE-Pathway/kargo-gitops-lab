@@ -1,0 +1,29 @@
+# Argo CD is the one component installed by the Helm CLI (scripts/up.sh); everything else is an Argo CD app.
+configs:
+  params:
+    server.insecure: true          # TLS ends at the Gateway
+  cm:
+    url: https://argocd.localtest.me
+    # Argo CD doesn't health-check Applications by default; app-of-apps sync waves need it.
+    resource.customizations.health.argoproj.io_Application: |
+      hs = {}
+      hs.status = "Progressing"
+      hs.message = ""
+      if obj.status ~= nil and obj.status.health ~= nil then
+        hs.status = obj.status.health.status
+        if obj.status.health.message ~= nil then hs.message = obj.status.health.message end
+      end
+      return hs
+  repositories:
+    envoy-gateway:
+      name: envoy-gateway
+      type: helm
+      url: docker.io/envoyproxy
+      enableOCI: "true"
+    kargo:
+      name: kargo
+      type: helm
+      url: ghcr.io/akuity/kargo-charts
+      enableOCI: "true"
+dex:
+  enabled: false                   # Lab 06 points Argo CD at the shared Dex instead

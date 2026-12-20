@@ -1,0 +1,22 @@
+# One Gateway for the whole cluster.
+#  - listener "platform": platform UIs (argocd/kargo/dex.localtest.me); only namespaces labelled platform=true may attach.
+#  - listener "client-<name>": one per client (added by scripts/new-client.sh); only that client's namespaces
+#    (label tenant=<name>) may attach, so one client can't publish on another client's hostnames.
+apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: platform
+  namespace: gateway
+spec:
+  gatewayClassName: eg
+  listeners:
+    - name: platform
+      protocol: HTTPS
+      port: 443
+      hostname: "*.localtest.me"
+      tls:
+        certificateRefs: [{ name: tls-platform }]
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector: { matchLabels: { platform: "true" } }

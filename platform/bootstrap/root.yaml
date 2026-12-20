@@ -1,0 +1,19 @@
+# App of apps: every file in platform/apps/ becomes an Argo CD Application. Labs add components there.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: root
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/SRE-Pathway/kargo-gitops-lab.git
+    targetRevision: main
+    path: platform/apps
+    directory:
+      recurse: true
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }

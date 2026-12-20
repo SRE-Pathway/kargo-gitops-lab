@@ -1,0 +1,31 @@
+# kind's default Corefile plus one rewrite: inside the cluster *.localtest.me would resolve to the pod
+# itself (127.0.0.1). Rewriting it to the gateway Service lets Argo CD and Kargo reach Dex and each other
+# on the same HTTPS URLs your browser uses.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns
+  namespace: kube-system
+data:
+  Corefile: |
+    .:53 {
+        errors
+        health {
+           lameduck 5s
+        }
+        ready
+        rewrite name regex (.*)\.localtest\.me gateway-nodeport.envoy-gateway-system.svc.cluster.local answer auto
+        kubernetes cluster.local in-addr.arpa ip6.arpa {
+           pods insecure
+           fallthrough in-addr.arpa ip6.arpa
+           ttl 30
+        }
+        prometheus :9153
+        forward . /etc/resolv.conf {
+           max_concurrent 1000
+        }
+        cache 30
+        loop
+        reload
+        loadbalance
+    }

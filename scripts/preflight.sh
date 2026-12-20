@@ -18,4 +18,11 @@ mem=$(docker info --format '{{.MemTotal}}' 2>/dev/null || echo 0)
 if ! kind get clusters 2>/dev/null | grep -qx "$CLUSTER_NAME" && lsof -nP -iTCP:443 -sTCP:LISTEN >/dev/null 2>&1; then
   echo "Port 443 is already in use; kind needs it for https://*.localtest.me"; ok=0
 fi
+ip="$(dscacheutil -q host -a name probe.localtest.me | awk '/ip_address/{print $2; exit}')"
+if [ "$ip" != "127.0.0.1" ]; then
+  echo "*.localtest.me does not resolve to 127.0.0.1 on this Mac (router DNS-rebinding protection?)."
+  echo "  Fix (sends only localtest.me lookups to 1.1.1.1):"
+  echo "  sudo mkdir -p /etc/resolver && echo 'nameserver 1.1.1.1' | sudo tee /etc/resolver/localtest.me"
+  ok=0
+fi
 [ $ok -eq 1 ] && echo "PREFLIGHT OK" || { echo "PREFLIGHT FAILED"; exit 1; }
