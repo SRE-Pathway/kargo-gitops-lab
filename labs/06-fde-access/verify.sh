@@ -21,8 +21,10 @@ for c in "${CLIENTS[@]}"; do
   AT="$(get_token "$f" argo-cd argo-cd-lab-secret)" || fail "$f can't sign in for Argo CD"
 
   # Kargo
-  projects="$(kargo_api "$KT" GET projects | jq -r '[.items[]?.metadata.name] | sort | join(" ")')"
-  assert_eq "$c" "$projects" "$f: Kargo lists only project $c"
+  # Kargo can't filter the project list per user, so FDEs get no list at all: other clients' names stay hidden
+  # (decided 2026-12-20). The FDE opens their project directly at /project/<client>.
+  assert_eq "403" "$(code "$KT" GET "$KARGO_URL/v1beta1/projects")" "$f: can't list Kargo projects (no other client names leak)"
+  assert_eq "200" "$(code "$KT" GET "$KARGO_URL/v1beta1/projects/$c/stages/prod")" "$f: can open Kargo project $c"
   own="$(current_freight "$c" dev)"; assert_nonempty "$own" "$c dev has freight"
   s="$(code "$KT" POST "$KARGO_URL/v1beta1/projects/$c/stages/dev/promotions" "{\"freight\":\"$own\"}")"
   case "$s" in 2*) pass "$f: can promote in $c (HTTP $s)";; *) fail "$f: promote in own project $c returned $s";; esac

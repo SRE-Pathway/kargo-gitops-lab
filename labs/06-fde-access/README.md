@@ -37,8 +37,11 @@ The soak still applies to FDEs: Alice can promote to prod, but only Freight that
 ## Steps
 
 1. If Argo CD's settings changed (OIDC, RBAC), re-run `make up`. It's idempotent and upgrades the Argo CD release.
-2. Open a **private window**, go to https://kargo.localtest.me and sign in as `alice@homedepot.lab`.
-   - You see one Project, **homedepot**. Promote the current dev Freight to dev again: it works.
+2. Open a **private window**, go to https://kargo.localtest.me/project/homedepot and sign in as `alice@homedepot.lab`.
+   - Kargo can't filter its project list per user: anyone allowed to list projects sees every client's name.
+     So FDEs aren't allowed to list at all. Alice's home page is empty and she bookmarks her project URL.
+     Neither Verizon's nor CVS's name, releases or settings are visible to her.
+   - Promote the current dev Freight to dev again: it works.
    - Paste `https://kargo.localtest.me/project/cvs` into the address bar: refused.
 3. Same window, https://argocd.localtest.me → **Log in via Dex** → Alice. You see `homedepot-dev`, `-stage` and `-prod` only.
    **Sync** works; **Delete** is refused.
