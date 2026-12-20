@@ -1,0 +1,13 @@
+# A TLS wildcard covers exactly one DNS label, so each environment needs its own wildcard.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: tls-verizon
+  namespace: gateway
+spec:
+  secretName: tls-verizon
+  dnsNames:
+    - "*.dev.verizon.localtest.me"
+    - "*.stage.verizon.localtest.me"
+    - "*.prod.verizon.localtest.me"
+  issuerRef: { kind: ClusterIssuer, name: lab-ca }

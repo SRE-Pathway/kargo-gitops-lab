@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# Lab 06: the isolation matrix. Each FDE, signed in through Dex, can see and release only their own client,
+# in Kargo, in Argo CD and in Kubernetes. Every other client is invisible or refused.
+source "$(dirname "$0")/../../tests/lib.sh"
+declare -A FDE=([homedepot]=alice@homedepot.lab [verizon]=vic@verizon.lab [cvs]=carl@cvs.lab)
+CLIENTS=(homedepot verizon cvs)
+
+code() { # <token> <METHOD> <url> [json] -> HTTP status only
+  local args=(-s -o /dev/null -w '%{http_code}' --cacert "$HOME/.kargo-lab/ca.crt" -X "$2" -H "Authorization: Bearer $1")
+  [ -n "${4:-}" ] && args+=(-H 'Content-Type: application/json' -d "$4")
+  curl "${args[@]}" "$3"
+}
+current_freight() { kubectl -n "$1" get stage "$2" -o jsonpath='{.status.freightHistory[0].items.*.name}'; }
+denied() { case "$1" in 401|403|404) return 0;; *) return 1;; esac; }
+
+for c in "${CLIENTS[@]}"; do
+  f="${FDE[$c]}"
+  echo "== $f ($c)"
+  KT="$(get_token "$f" kargo)" || fail "$f can't sign in for Kargo"
+  AT="$(get_token "$f" argo-cd argo-cd-lab-secret)" || fail "$f can't sign in for Argo CD"
+
+  # Kargo
+  projects="$(kargo_api "$KT" GET projects | jq -r '[.items[]?.metadata.name] | sort | join(" ")')"
+  assert_eq "$c" "$projects" "$f: Kargo lists only project $c"
+  own="$(current_freight "$c" dev)"; assert_nonempty "$own" "$c dev has freight"
+  s="$(code "$KT" POST "$KARGO_URL/v1beta1/projects/$c/stages/dev/promotions" "{\"freight\":\"$own\"}")"
+  case "$s" in 2*) pass "$f: can promote in $c (HTTP $s)";; *) fail "$f: promote in own project $c returned $s";; esac
+  s="$(code "$KT" PUT "$KARGO_URL/v1beta1/projects/$c/stages/prod" '{}')"
+  denied "$s" || [ "$s" == "405" ] || fail "$f: editing Stage $c/prod returned $s"
+  pass "$f: can't edit Stage $c/prod (HTTP $s)"
+
+  # Argo CD
+  apps="$(argocd_api "$AT" applications | jq -r '[.items[]?.metadata.name] | sort | join(" ")')"
+  assert_eq "$c-dev $c-prod $c-stage" "$apps" "$f: Argo CD lists only $c's env apps"
+  s="$(code "$AT" POST "$ARGOCD_URL/api/v1/applications/$c-dev/sync" '{}')"
+  assert_eq "200" "$s" "$f: can sync $c-dev"
+  s="$(code "$AT" DELETE "$ARGOCD_URL/api/v1/applications/$c-dev")"
+  denied "$s" || fail "$f: delete $c-dev returned $s"; pass "$f: can't delete $c-dev (HTTP $s)"
+
+  # Kubernetes
+  assert_eq "yes" "$(kubectl auth can-i get pods --as="$f" -n "$c-prod")" "$f: can read pods in $c-prod"
+  assert_eq "yes" "$(kubectl auth can-i get pods/log --as="$f" -n "$c-dev")" "$f: can read logs in $c-dev"
+  assert_eq "no" "$(kubectl auth can-i create deployments --as="$f" -n "$c-dev" || true)" "$f: can't create deployments in $c-dev"
+  assert_eq "no" "$(kubectl auth can-i get secrets --as="$f" -n "$c-dev" || true)" "$f: can't read secrets in $c-dev"
+
+  for o in "${CLIENTS[@]}"; do
+    [ "$o" == "$c" ] && continue
+    s="$(code "$KT" GET "$KARGO_URL/v1beta1/projects/$o/stages/dev")"
+    denied "$s" || fail "$f: GET Kargo stage $o/dev returned $s"; pass "$f: can't see Kargo $o (HTTP $s)"
+    theirs="$(current_freight "$o" dev)"
+    s="$(code "$KT" POST "$KARGO_URL/v1beta1/projects/$o/stages/dev/promotions" "{\"freight\":\"$theirs\"}")"
+    denied "$s" || fail "$f: promote into $o/dev returned $s"; pass "$f: can't promote into $o (HTTP $s)"
+    s="$(code "$AT" GET "$ARGOCD_URL/api/v1/applications/$o-dev")"
+    denied "$s" || fail "$f: GET Argo CD app $o-dev returned $s"; pass "$f: can't see Argo CD app $o-dev (HTTP $s)"
+    s="$(code "$AT" POST "$ARGOCD_URL/api/v1/applications/$o-dev/sync" '{}')"
+    denied "$s" || fail "$f: sync $o-dev returned $s"; pass "$f: can't sync $o-dev (HTTP $s)"
+    assert_eq "no" "$(kubectl auth can-i get pods --as="$f" -n "$o-dev" || true)" "$f: can't read pods in $o-dev"
+  done
+done
+
+# The platform team sees everything
+PT="$(get_token platform@lab kargo)"
+assert_eq "cvs homedepot verizon" "$(kargo_api "$PT" GET projects | jq -r '[.items[].metadata.name] | sort | join(" ")')" "platform@lab sees all Kargo projects"
+PA="$(get_token platform@lab argo-cd argo-cd-lab-secret)"
+n="$(argocd_api "$PA" applications | jq '[.items[].metadata.name | select(test("-(tenant|dev|stage|prod)$"))] | length')"
+assert_eq "12" "$n" "platform@lab sees all 12 tenant apps in Argo CD"
+pass "LAB 06"

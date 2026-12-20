@@ -27,6 +27,11 @@ spec:
             admins:
               claims:
                 email: [platform@lab]
+        controller:
+          reconcilers:
+            warehouses:
+              # chart default floor is 5m, which overrides each Warehouse's interval: 1m
+              minReconciliationInterval: 1m
   destination: { server: https://kubernetes.default.svc, namespace: kargo }
   syncPolicy:
     automated: { prune: true, selfHeal: true }

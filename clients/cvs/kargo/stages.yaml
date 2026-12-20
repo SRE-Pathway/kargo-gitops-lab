@@ -1,0 +1,43 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: dev
+  namespace: cvs
+spec:
+  requestedFreight:
+    - origin: { kind: Warehouse, name: dev }
+      sources: { direct: true }
+  promotionTemplate:
+    spec:
+      steps:
+        - task: { name: promote }
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: stage
+  namespace: cvs
+spec:
+  requestedFreight:
+    - origin: { kind: Warehouse, name: main }
+      sources: { direct: true }
+  promotionTemplate:
+    spec:
+      steps:
+        - task: { name: promote }
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Stage
+metadata:
+  name: prod
+  namespace: cvs
+spec:
+  requestedFreight:
+    - origin: { kind: Warehouse, name: main }
+      sources:
+        stages: [stage]          # only freight that ran in stage
+        requiredSoakTime: 30m    # ...for at least 30 minutes. Blocks manual and auto promotion.
+  promotionTemplate:
+    spec:
+      steps:
+        - task: { name: promote }

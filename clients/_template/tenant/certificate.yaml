@@ -1,0 +1,13 @@
+# A TLS wildcard covers exactly one DNS label, so each environment needs its own wildcard.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: tls-__CLIENT__
+  namespace: gateway
+spec:
+  secretName: tls-__CLIENT__
+  dnsNames:
+    - "*.dev.__CLIENT__.localtest.me"
+    - "*.stage.__CLIENT__.localtest.me"
+    - "*.prod.__CLIENT__.localtest.me"
+  issuerRef: { kind: ClusterIssuer, name: lab-ca }

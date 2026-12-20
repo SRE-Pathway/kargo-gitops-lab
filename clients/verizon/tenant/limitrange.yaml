@@ -1,0 +1,28 @@
+# Defaults for containers that don't set resources, so the quota can always be enforced.
+---
+apiVersion: v1
+kind: LimitRange
+metadata: { name: container-defaults, namespace: verizon-dev }
+spec:
+  limits:
+    - type: Container
+      defaultRequest: { cpu: 50m, memory: 64Mi }
+      default: { cpu: 200m, memory: 128Mi }
+---
+apiVersion: v1
+kind: LimitRange
+metadata: { name: container-defaults, namespace: verizon-stage }
+spec:
+  limits:
+    - type: Container
+      defaultRequest: { cpu: 50m, memory: 64Mi }
+      default: { cpu: 200m, memory: 128Mi }
+---
+apiVersion: v1
+kind: LimitRange
+metadata: { name: container-defaults, namespace: verizon-prod }
+spec:
+  limits:
+    - type: Container
+      defaultRequest: { cpu: 50m, memory: 64Mi }
+      default: { cpu: 200m, memory: 128Mi }

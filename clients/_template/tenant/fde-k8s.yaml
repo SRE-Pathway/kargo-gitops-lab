@@ -1,0 +1,43 @@
+# The FDE can read pods, logs and events in the client's namespaces (kubectl debugging), nothing else.
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: fde-readonly, namespace: __CLIENT__-dev }
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: fde-readonly, namespace: __CLIENT__-dev }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: fde-readonly }
+subjects: [{ apiGroup: rbac.authorization.k8s.io, kind: User, name: __FDE__ }]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: fde-readonly, namespace: __CLIENT__-stage }
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: fde-readonly, namespace: __CLIENT__-stage }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: fde-readonly }
+subjects: [{ apiGroup: rbac.authorization.k8s.io, kind: User, name: __FDE__ }]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: fde-readonly, namespace: __CLIENT__-prod }
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: fde-readonly, namespace: __CLIENT__-prod }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: fde-readonly }
+subjects: [{ apiGroup: rbac.authorization.k8s.io, kind: User, name: __FDE__ }]

@@ -16,38 +16,122 @@ spec:
       port: 443
       hostname: "*.localtest.me"
       tls:
-        certificateRefs: [{ name: tls-platform }]
+        certificateRefs: [{name: tls-platform}]
       allowedRoutes:
         namespaces:
           from: Selector
-          selector: { matchLabels: { platform: "true" } }
+          selector: {matchLabels: {platform: "true"}}
     - name: client-homedepot-dev
       protocol: HTTPS
       port: 443
       hostname: "*.dev.homedepot.localtest.me"
       tls:
-        certificateRefs: [{ name: tls-homedepot }]
+        certificateRefs: [{name: tls-homedepot}]
       allowedRoutes:
         namespaces:
           from: Selector
-          selector: { matchLabels: { tenant: homedepot, env: dev } }
+          selector: {matchLabels: {tenant: homedepot, env: dev}}
     - name: client-homedepot-stage
       protocol: HTTPS
       port: 443
       hostname: "*.stage.homedepot.localtest.me"
       tls:
-        certificateRefs: [{ name: tls-homedepot }]
+        certificateRefs: [{name: tls-homedepot}]
       allowedRoutes:
         namespaces:
           from: Selector
-          selector: { matchLabels: { tenant: homedepot, env: stage } }
+          selector: {matchLabels: {tenant: homedepot, env: stage}}
     - name: client-homedepot-prod
       protocol: HTTPS
       port: 443
       hostname: "*.prod.homedepot.localtest.me"
       tls:
-        certificateRefs: [{ name: tls-homedepot }]
+        certificateRefs: [{name: tls-homedepot}]
       allowedRoutes:
         namespaces:
           from: Selector
-          selector: { matchLabels: { tenant: homedepot, env: prod } }
+          selector: {matchLabels: {tenant: homedepot, env: prod}}
+    - name: client-verizon-dev
+      protocol: HTTPS
+      port: 443
+      hostname: '*.dev.verizon.localtest.me'
+      tls:
+        certificateRefs:
+          - name: tls-verizon
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              tenant: verizon
+              env: dev
+    - name: client-verizon-stage
+      protocol: HTTPS
+      port: 443
+      hostname: '*.stage.verizon.localtest.me'
+      tls:
+        certificateRefs:
+          - name: tls-verizon
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              tenant: verizon
+              env: stage
+    - name: client-verizon-prod
+      protocol: HTTPS
+      port: 443
+      hostname: '*.prod.verizon.localtest.me'
+      tls:
+        certificateRefs:
+          - name: tls-verizon
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              tenant: verizon
+              env: prod
+    - name: client-cvs-dev
+      protocol: HTTPS
+      port: 443
+      hostname: '*.dev.cvs.localtest.me'
+      tls:
+        certificateRefs:
+          - name: tls-cvs
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              tenant: cvs
+              env: dev
+    - name: client-cvs-stage
+      protocol: HTTPS
+      port: 443
+      hostname: '*.stage.cvs.localtest.me'
+      tls:
+        certificateRefs:
+          - name: tls-cvs
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              tenant: cvs
+              env: stage
+    - name: client-cvs-prod
+      protocol: HTTPS
+      port: 443
+      hostname: '*.prod.cvs.localtest.me'
+      tls:
+        certificateRefs:
+          - name: tls-cvs
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector:
+            matchLabels:
+              tenant: cvs
+              env: prod

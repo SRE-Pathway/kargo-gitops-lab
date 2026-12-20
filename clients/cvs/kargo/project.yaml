@@ -1,0 +1,17 @@
+# The namespace is created first and labelled so the Project adopts it (and it carries the tenant label).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: cvs
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
+  labels:
+    tenant: cvs
+    kargo.akuity.io/project: "true"
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Project
+metadata:
+  name: cvs
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"   # before the Stages and Warehouses in its namespace

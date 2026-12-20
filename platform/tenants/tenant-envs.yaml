@@ -1,0 +1,39 @@
+# One app per client per env. Each follows the branch only Kargo writes (env/<client>/<env>),
+# lives in the client's own AppProject, and names the Kargo Stage allowed to update it.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: tenant-envs
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - matrix:
+        generators:
+          - git:
+              repoURL: https://github.com/SRE-Pathway/kargo-gitops-lab.git
+              revision: main
+              directories:
+                - path: clients/*
+                - path: clients/_template
+                  exclude: true
+          - list:
+              elements:
+                - env: dev
+                - env: stage
+                - env: prod
+  template:
+    metadata:
+      name: '{{.path.basename}}-{{.env}}'
+      annotations:
+        kargo.akuity.io/authorized-stage: '{{.path.basename}}:{{.env}}'
+    spec:
+      project: '{{.path.basename}}'
+      source:
+        repoURL: https://github.com/SRE-Pathway/kargo-gitops-lab.git
+        targetRevision: 'env/{{.path.basename}}/{{.env}}'
+        path: .
+      destination: { server: https://kubernetes.default.svc, namespace: '{{.path.basename}}-{{.env}}' }
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }

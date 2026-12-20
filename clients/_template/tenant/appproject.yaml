@@ -1,0 +1,23 @@
+# Argo CD boundary for the client: only this repo, only its three app namespaces, nothing cluster-wide.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: __CLIENT__
+  namespace: argocd
+spec:
+  description: __CLIENT__ app environments (deployed by Kargo)
+  sourceRepos: ["https://github.com/SRE-Pathway/kargo-gitops-lab.git"]
+  destinations:
+    - { server: https://kubernetes.default.svc, namespace: __CLIENT__-dev }
+    - { server: https://kubernetes.default.svc, namespace: __CLIENT__-stage }
+    - { server: https://kubernetes.default.svc, namespace: __CLIENT__-prod }
+  clusterResourceWhitelist: []
+  roles:
+    # The FDE sees and syncs this client's apps. No create/delete/override; everything else is denied
+    # because Argo CD's policy.default is empty.
+    - name: fde
+      description: __CLIENT__ FDE
+      groups: [__FDE__]
+      policies:
+        - p, proj:__CLIENT__:fde, applications, get, __CLIENT__/*, allow
+        - p, proj:__CLIENT__:fde, applications, sync, __CLIENT__/*, allow

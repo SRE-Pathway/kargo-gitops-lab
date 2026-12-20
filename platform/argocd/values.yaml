@@ -4,6 +4,16 @@ configs:
     server.insecure: true          # TLS ends at the Gateway
   cm:
     url: https://argocd.localtest.me
+    admin.enabled: "false"         # everyone signs in through Dex; platform@lab is the admin
+    oidc.config: |
+      name: Dex
+      issuer: https://dex.localtest.me
+      clientID: argo-cd
+      clientSecret: argo-cd-lab-secret
+      requestedScopes: [openid, profile, email, groups]
+    # The issuer's cert comes from the per-machine lab CA, which isn't in git, so Argo CD can't pin it.
+    # Local only: Phase 2 (GKE) uses a publicly trusted certificate and drops this line.
+    oidc.tls.insecure.skip.verify: "true"
     # Argo CD doesn't health-check Applications by default; app-of-apps sync waves need it.
     resource.customizations.health.argoproj.io_Application: |
       hs = {}
@@ -25,5 +35,11 @@ configs:
       type: helm
       url: ghcr.io/akuity/kargo-charts
       enableOCI: "true"
+  rbac:
+    # Signed-in users get nothing unless a rule grants it. FDE rights live in each client's AppProject (role fde).
+    policy.default: ""
+    scopes: "[groups, email]"      # Dex's built-in users have no groups, so emails are matched as groups too
+    policy.csv: |
+      g, platform@lab, role:admin
 dex:
-  enabled: false                   # Lab 06 points Argo CD at the shared Dex instead
+  enabled: false                   # Argo CD uses the shared Dex (platform/apps/dex.yaml)

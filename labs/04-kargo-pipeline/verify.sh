@@ -53,7 +53,9 @@ stage_at=$(date +%s)
 F="$(freight_for main "$new")"; assert_nonempty "$F" "freight for $new"
 r="$(promote "$F")"
 case "$r" in 2*) fail "prod promotion of $new accepted during the soak: $r";; esac
-assert_contains "$r" "soak" "prod refused during soak (message mentions soak)"
+# Kargo answers 400 "Freight ... is not available to Stage prod" until the soak is met; step 4 shows the same
+# request succeeding once it is, so the refusal is the soak and not something else.
+assert_contains "$r" "is not available to Stage" "prod refused during soak: $r"
 sleep 5; assert_eq "$prod_before" "$(body prod)" "prod unchanged during soak"
 
 # 4. after the soak, the same request succeeds

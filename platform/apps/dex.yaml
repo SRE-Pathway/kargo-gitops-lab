@@ -47,6 +47,19 @@ spec:
               username: platform
               userID: efed6a23-d720-47ab-8af1-d01d25b1cd3e
               hash: "$2a$10$Clspno4xZMGmXSLXDtzG3OLykG9qo63IA/cg9rpoJLrV01vBe4wzq"
+            # One FDE per client (Lab 06). Phase 2 replaces these with GitHub teams.
+            - email: alice@homedepot.lab
+              username: alice
+              userID: 18bb4dec-69af-47a2-bed8-55136168868d
+              hash: "$2a$10$Clspno4xZMGmXSLXDtzG3OLykG9qo63IA/cg9rpoJLrV01vBe4wzq"
+            - email: vic@verizon.lab
+              username: vic
+              userID: d32c1bcc-1f23-4ea9-95d3-86eef5f976a4
+              hash: "$2a$10$Clspno4xZMGmXSLXDtzG3OLykG9qo63IA/cg9rpoJLrV01vBe4wzq"
+            - email: carl@cvs.lab
+              username: carl
+              userID: 8d641104-9839-4e4c-a701-ae62fbbc6e6e
+              hash: "$2a$10$Clspno4xZMGmXSLXDtzG3OLykG9qo63IA/cg9rpoJLrV01vBe4wzq"
   destination: { server: https://kubernetes.default.svc, namespace: dex }
   syncPolicy:
     automated: { prune: true, selfHeal: true }

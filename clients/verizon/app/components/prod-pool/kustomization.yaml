@@ -1,0 +1,5 @@
+# Prod-only scheduling. Empty on kind (one node). Phase 2 (GKE) adds a nodeSelector and toleration
+# here for the tainted "prod" node pool, so dev can never starve prod of capacity.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches: []

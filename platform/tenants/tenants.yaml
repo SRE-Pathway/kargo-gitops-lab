@@ -1,0 +1,31 @@
+# One app per client folder: namespaces, quotas, network policies, AppProject, certificate, Kargo pipeline.
+# Adding clients/<name> (scripts/new-client.sh) is all it takes. _template never becomes a client.
+apiVersion: argoproj.io/v1alpha1
+kind: ApplicationSet
+metadata:
+  name: tenants
+  namespace: argocd
+spec:
+  goTemplate: true
+  goTemplateOptions: ["missingkey=error"]
+  generators:
+    - git:
+        repoURL: https://github.com/SRE-Pathway/kargo-gitops-lab.git
+        revision: main
+        directories:
+          - path: clients/*
+          - path: clients/_template
+            exclude: true
+  template:
+    metadata:
+      name: '{{.path.basename}}-tenant'
+    spec:
+      project: platform
+      source:
+        repoURL: https://github.com/SRE-Pathway/kargo-gitops-lab.git
+        targetRevision: main
+        path: '{{.path.path}}'
+      destination: { server: https://kubernetes.default.svc }
+      syncPolicy:
+        automated: { prune: true, selfHeal: true }
+        syncOptions: [ServerSideApply=true]

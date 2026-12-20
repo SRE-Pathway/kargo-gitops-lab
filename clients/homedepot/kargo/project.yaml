@@ -3,6 +3,8 @@ apiVersion: v1
 kind: Namespace
 metadata:
   name: homedepot
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"
   labels:
     tenant: homedepot
     kargo.akuity.io/project: "true"
@@ -11,3 +13,5 @@ apiVersion: kargo.akuity.io/v1alpha1
 kind: Project
 metadata:
   name: homedepot
+  annotations:
+    argocd.argoproj.io/sync-wave: "-1"   # before the Stages and Warehouses in its namespace

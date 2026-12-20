@@ -1,0 +1,19 @@
+# Caps what one client env can take from the shared cluster.
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: { name: tenant-quota, namespace: __CLIENT__-dev }
+spec:
+  hard: { requests.cpu: "1", requests.memory: 1Gi, limits.cpu: "2", limits.memory: 2Gi, pods: "10" }
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: { name: tenant-quota, namespace: __CLIENT__-stage }
+spec:
+  hard: { requests.cpu: "1", requests.memory: 1Gi, limits.cpu: "2", limits.memory: 2Gi, pods: "10" }
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata: { name: tenant-quota, namespace: __CLIENT__-prod }
+spec:
+  hard: { requests.cpu: "1", requests.memory: 1Gi, limits.cpu: "2", limits.memory: 2Gi, pods: "10" }

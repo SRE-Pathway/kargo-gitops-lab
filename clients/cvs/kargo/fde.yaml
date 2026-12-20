@@ -1,0 +1,42 @@
+# The client's FDE in Kargo: sees everything in this Project, promotes into dev/stage/prod, edits nothing.
+# Pipeline changes (Warehouses, Stages) go through git, not the UI. Never kargo-admin.
+# Phase 2 (GKE): the claim becomes {"groups":["SRE-Pathway:fde-cvs"]}.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: fde
+  namespace: cvs
+  annotations:
+    kargo.akuity.io/description: cvs FDE - view the project, promote releases
+    rbac.kargo.akuity.io/claims: '{"email":["carl@cvs.lab"]}'
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: fde-promoter
+  namespace: cvs
+rules:
+  - apiGroups: [kargo.akuity.io]
+    resources: [promotions]
+    verbs: [create, patch, update]
+  - apiGroups: [kargo.akuity.io]
+    resources: [stages]
+    resourceNames: [dev, stage, prod]
+    verbs: [promote]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: fde-promoter
+  namespace: cvs
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: fde-promoter }
+subjects: [{ kind: ServiceAccount, name: fde, namespace: cvs }]
+---
+# kargo-viewer is the Role Kargo creates in every Project namespace.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: fde-viewer
+  namespace: cvs
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: kargo-viewer }
+subjects: [{ kind: ServiceAccount, name: fde, namespace: cvs }]

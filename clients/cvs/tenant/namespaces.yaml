@@ -1,0 +1,12 @@
+# One namespace per environment. The tenant label decides which Gateway listener may serve them.
+apiVersion: v1
+kind: Namespace
+metadata: { name: cvs-dev, labels: { tenant: cvs, env: dev } }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: cvs-stage, labels: { tenant: cvs, env: stage } }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: cvs-prod, labels: { tenant: cvs, env: prod } }

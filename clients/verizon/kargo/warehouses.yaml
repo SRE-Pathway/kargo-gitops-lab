@@ -1,0 +1,27 @@
+# Two streams from one image repo: dev-* builds from the dev branch, x.y.z releases from main.
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: dev
+  namespace: verizon
+spec:
+  interval: 1m
+  subscriptions:
+    - image:
+        repoURL: ghcr.io/sre-pathway/sample-app
+        imageSelectionStrategy: NewestBuild
+        allowTagsRegexes: ["^dev-"]
+        discoveryLimit: 5
+---
+apiVersion: kargo.akuity.io/v1alpha1
+kind: Warehouse
+metadata:
+  name: main
+  namespace: verizon
+spec:
+  interval: 1m
+  subscriptions:
+    - image:
+        repoURL: ghcr.io/sre-pathway/sample-app
+        imageSelectionStrategy: SemVer   # ignores dev-* tags (not semver)
+        discoveryLimit: 5

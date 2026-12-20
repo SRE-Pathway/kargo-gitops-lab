@@ -1,0 +1,28 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-app
+  labels: { app: sample-app }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: sample-app } }
+  template:
+    metadata:
+      labels: { app: sample-app }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532 }  # distroless "nonroot"; numeric so runAsNonRoot can verify it
+      containers:
+        - name: app
+          image: ghcr.io/sre-pathway/sample-app
+          ports: [{ name: http, containerPort: 8080 }]
+          env:
+            - { name: CLIENT, value: __SET_BY_OVERLAY__ }
+            - { name: ENVIRONMENT, value: __SET_BY_OVERLAY__ }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { cpu: 100m, memory: 64Mi }
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }

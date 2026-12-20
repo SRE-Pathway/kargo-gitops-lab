@@ -1,0 +1,12 @@
+# One namespace per environment. The tenant label decides which Gateway listener may serve them.
+apiVersion: v1
+kind: Namespace
+metadata: { name: __CLIENT__-dev, labels: { tenant: __CLIENT__, env: dev } }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: __CLIENT__-stage, labels: { tenant: __CLIENT__, env: stage } }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: __CLIENT__-prod, labels: { tenant: __CLIENT__, env: prod } }

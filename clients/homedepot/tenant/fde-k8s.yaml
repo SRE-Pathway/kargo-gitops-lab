@@ -1,0 +1,43 @@
+# The FDE can read pods, logs and events in the client's namespaces (kubectl debugging), nothing else.
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: fde-readonly, namespace: homedepot-dev }
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: fde-readonly, namespace: homedepot-dev }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: fde-readonly }
+subjects: [{ apiGroup: rbac.authorization.k8s.io, kind: User, name: alice@homedepot.lab }]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: fde-readonly, namespace: homedepot-stage }
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: fde-readonly, namespace: homedepot-stage }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: fde-readonly }
+subjects: [{ apiGroup: rbac.authorization.k8s.io, kind: User, name: alice@homedepot.lab }]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata: { name: fde-readonly, namespace: homedepot-prod }
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, events]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata: { name: fde-readonly, namespace: homedepot-prod }
+roleRef: { apiGroup: rbac.authorization.k8s.io, kind: Role, name: fde-readonly }
+subjects: [{ apiGroup: rbac.authorization.k8s.io, kind: User, name: alice@homedepot.lab }]
