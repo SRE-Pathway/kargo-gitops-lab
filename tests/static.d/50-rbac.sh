@@ -20,9 +20,9 @@ for c in "${!FDE[@]}"; do
   pr="$(jq -c --arg c "$c" '.[] | select(.kind=="Role" and .metadata.name=="fde-promoter" and .metadata.namespace==$c) | .rules' <<<"$j")"
   assert_eq '["dev","prod","stage"]' "$(jq -c '[.[] | select(.resources==["stages"]) | .resourceNames[]] | sort' <<<"$pr")" "$c: fde-promoter promotes stages dev, stage, prod only"
   assert_eq '["promote"]' "$(jq -c '[.[] | select(.resources==["stages"]) | .verbs[]]' <<<"$pr")" "$c: stages verb is promote only"
-  # No direct create/patch on Promotion objects: the API's promote call builds each Promotion from the Stage's
-  # own template, so an FDE can't submit a Promotion with steps of their choosing.
-  assert_eq "1" "$(jq 'length' <<<"$pr")" "$c: fde-promoter has only the promote rule"
+  # Kargo's promote endpoint checks the caller can create promotions *and* has the promote verb on the Stage.
+  assert_eq '["create","patch","update"]' "$(jq -c '[.[] | select(.resources==["promotions"]) | .verbs[]] | sort' <<<"$pr")" "$c: promotions create/patch/update (needed by Kargo's promote API)"
+  assert_eq "2" "$(jq 'length' <<<"$pr")" "$c: fde-promoter has no other rules"
   for rb in fde-promoter:Role fde-viewer:Role; do
     n="${rb%%:*}"
     b="$(jq -c --arg c "$c" --arg n "$n" '.[] | select(.kind=="RoleBinding" and .metadata.name==$n and .metadata.namespace==$c)' <<<"$j")"

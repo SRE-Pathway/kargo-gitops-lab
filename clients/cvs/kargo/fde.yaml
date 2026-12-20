@@ -16,7 +16,10 @@ metadata:
   name: fde-promoter
   namespace: cvs
 rules:
-  # promote only: Kargo builds the Promotion from the Stage template. No direct create/patch on Promotion objects.
+  # Kargo's promote API checks both: create on promotions, and the promote verb on the named Stage.
+  - apiGroups: [kargo.akuity.io]
+    resources: [promotions]
+    verbs: [create, patch, update]
   - apiGroups: [kargo.akuity.io]
     resources: [stages]
     resourceNames: [dev, stage, prod]
