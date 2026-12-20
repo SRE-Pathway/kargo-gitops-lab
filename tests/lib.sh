@@ -38,9 +38,11 @@ get_token() { # <email> <client_id> [client_secret] -> id_token
 }
 
 KARGO_URL="${KARGO_URL:-https://kargo.localtest.me}"
-kargo_rpc() { # <token> <Method> <json>
-  lab_curl -X POST "$KARGO_URL/akuity.io.kargo.service.v1alpha1.KargoService/$2" \
-    -H "Authorization: Bearer $1" -H 'Content-Type: application/json' -d "$3"
+kargo_api() { # <token> <METHOD> <path under /v1beta1/> [json body]  (Kargo >= 1.12 REST API)
+  local t="$1" m="$2" p="$3" body="${4:-}"
+  local args=(-X "$m" -H "Authorization: Bearer $t" -H 'Content-Type: application/json')
+  [ -n "$body" ] && args+=(-d "$body")
+  lab_curl "${args[@]}" "$KARGO_URL/v1beta1/$p"
 }
 
 ARGOCD_URL="${ARGOCD_URL:-https://argocd.localtest.me}"
