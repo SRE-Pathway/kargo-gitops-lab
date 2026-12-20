@@ -16,9 +16,7 @@ metadata:
   name: fde-promoter
   namespace: __CLIENT__
 rules:
-  - apiGroups: [kargo.akuity.io]
-    resources: [promotions]
-    verbs: [create, patch, update]
+  # promote only: Kargo builds the Promotion from the Stage template. No direct create/patch on Promotion objects.
   - apiGroups: [kargo.akuity.io]
     resources: [stages]
     resourceNames: [dev, stage, prod]
