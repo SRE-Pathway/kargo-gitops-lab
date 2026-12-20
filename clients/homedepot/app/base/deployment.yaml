@@ -10,7 +10,7 @@ spec:
     metadata:
       labels: { app: sample-app }
     spec:
-      securityContext: { runAsNonRoot: true }
+      securityContext: { runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532 }  # distroless "nonroot"; numeric so runAsNonRoot can verify it
       containers:
         - name: app
           image: ghcr.io/sre-pathway/sample-app

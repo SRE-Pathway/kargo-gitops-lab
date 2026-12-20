@@ -18,6 +18,9 @@ for cdir in "$ROOT"/clients/*/; do
     assert_eq "$env" "$e" "$c/$env: ENVIRONMENT"
     cl="$(yq 'select(.kind=="Deployment") | .spec.template.spec.containers[0].env[] | select(.name=="CLIENT") | .value' <<<"$out")"
     assert_eq "$c" "$cl" "$c/$env: CLIENT"
+    uid="$(yq 'select(.kind=="Deployment") | .spec.template.spec.securityContext.runAsUser // .spec.template.spec.containers[0].securityContext.runAsUser' <<<"$out")"
+    [[ "$uid" =~ ^[1-9][0-9]*$ ]] || fail "$c/$env: runAsUser must be a numeric non-root UID (got '$uid'); runAsNonRoot can't check a named user"
+    pass "$c/$env: numeric non-root runAsUser"
     img="$(yq 'select(.kind=="Deployment") | .spec.template.spec.containers[0].image' <<<"$out")"
     assert_eq "ghcr.io/sre-pathway/sample-app" "${img%%:*}" "$c/$env: image repo"
   done
