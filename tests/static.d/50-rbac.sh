@@ -21,7 +21,7 @@ for c in "${!FDE[@]}"; do
   assert_eq '["dev","prod","stage"]' "$(jq -c '[.[] | select(.resources==["stages"]) | .resourceNames[]] | sort' <<<"$pr")" "$c: fde-promoter promotes stages dev, stage, prod only"
   assert_eq '["promote"]' "$(jq -c '[.[] | select(.resources==["stages"]) | .verbs[]]' <<<"$pr")" "$c: stages verb is promote only"
   # Kargo's promote endpoint checks the caller can create promotions *and* has the promote verb on the Stage.
-  assert_eq '["create","patch","update"]' "$(jq -c '[.[] | select(.resources==["promotions"]) | .verbs[]] | sort' <<<"$pr")" "$c: promotions create/patch/update (needed by Kargo's promote API)"
+  assert_eq '["create"]' "$(jq -c '[.[] | select(.resources==["promotions"]) | .verbs[]] | sort' <<<"$pr")" "$c: promotions: create only (Kargo's promote API needs it; no patch/update)"
   assert_eq "2" "$(jq 'length' <<<"$pr")" "$c: fde-promoter has no other rules"
   for rb in fde-promoter:Role fde-viewer:Role; do
     n="${rb%%:*}"

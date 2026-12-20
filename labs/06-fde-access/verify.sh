@@ -6,8 +6,9 @@ declare -A FDE=([homedepot]=alice@homedepot.lab [verizon]=vic@verizon.lab [cvs]=
 CLIENTS=(homedepot verizon cvs)
 
 code() { # <token> <METHOD> <url> [json] -> HTTP status only
-  local args=(-s -o /dev/null -w '%{http_code}' --cacert "$HOME/.kargo-lab/ca.crt" -X "$2" -H "Authorization: Bearer $1")
-  [ -n "${4:-}" ] && args+=(-H 'Content-Type: application/json' -d "$4")
+  local args=(-s -o /dev/null -w '%{http_code}' --cacert "$HOME/.kargo-lab/ca.crt" -X "$2" -H "Authorization: Bearer $1"
+              -H 'Content-Type: application/json')
+  [ -n "${4:-}" ] && args+=(-d "$4")
   curl "${args[@]}" "$3"
 }
 current_freight() { kubectl -n "$1" get stage "$2" -o jsonpath='{.status.freightHistory[0].items.*.name}'; }

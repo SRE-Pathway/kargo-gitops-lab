@@ -19,7 +19,7 @@ rules:
   # Kargo's promote API checks both: create on promotions, and the promote verb on the named Stage.
   - apiGroups: [kargo.akuity.io]
     resources: [promotions]
-    verbs: [create, patch, update]
+    verbs: [create]          # Kargo rewrites the steps from the Stage template and re-checks the soak
   - apiGroups: [kargo.akuity.io]
     resources: [stages]
     resourceNames: [dev, stage, prod]
