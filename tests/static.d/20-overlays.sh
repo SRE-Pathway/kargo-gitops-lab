@@ -13,7 +13,7 @@ for cdir in "$ROOT"/clients/*/; do
     host="$(yq 'select(.kind=="HTTPRoute") | .spec.hostnames[0]' <<<"$out")"
     assert_eq "app.$env.$c.localtest.me" "$host" "$c/$env: hostname"
     sec="$(yq 'select(.kind=="HTTPRoute") | .spec.parentRefs[0].sectionName' <<<"$out")"
-    assert_eq "client-$c" "$sec" "$c/$env: route attaches to listener client-$c"
+    assert_eq "client-$c-$env" "$sec" "$c/$env: route attaches to listener client-$c-$env"
     e="$(yq 'select(.kind=="Deployment") | .spec.template.spec.containers[0].env[] | select(.name=="ENVIRONMENT") | .value' <<<"$out")"
     assert_eq "$env" "$e" "$c/$env: ENVIRONMENT"
     cl="$(yq 'select(.kind=="Deployment") | .spec.template.spec.containers[0].env[] | select(.name=="CLIENT") | .value' <<<"$out")"
@@ -21,8 +21,11 @@ for cdir in "$ROOT"/clients/*/; do
     img="$(yq 'select(.kind=="Deployment") | .spec.template.spec.containers[0].image' <<<"$out")"
     assert_eq "ghcr.io/sre-pathway/sample-app" "${img%%:*}" "$c/$env: image repo"
   done
-  lh="$(yq "select(.kind==\"Gateway\") | .spec.listeners[] | select(.name==\"client-$c\") | .hostname" <<<"$gw")"
-  assert_eq "*.$c.localtest.me" "$lh" "$c: Gateway listener client-$c"
-  sel="$(yq "select(.kind==\"Gateway\") | .spec.listeners[] | select(.name==\"client-$c\") | .allowedRoutes.namespaces.selector.matchLabels.tenant" <<<"$gw")"
-  assert_eq "$c" "$sel" "$c: only tenant=$c namespaces may attach to client-$c"
+  for env in dev stage prod; do
+    l="client-$c-$env"
+    lh="$(yq "select(.kind==\"Gateway\") | .spec.listeners[] | select(.name==\"$l\") | .hostname" <<<"$gw")"
+    assert_eq "*.$env.$c.localtest.me" "$lh" "$c: Gateway listener $l"
+    sel="$(yq -o=json -I=0 "select(.kind==\"Gateway\") | .spec.listeners[] | select(.name==\"$l\") | .allowedRoutes.namespaces.selector.matchLabels" <<<"$gw" | jq -cS .)"
+    assert_eq "{\"env\":\"$env\",\"tenant\":\"$c\"}" "$sel" "$c: only namespace tenant=$c,env=$env may attach to $l"
+  done
 done

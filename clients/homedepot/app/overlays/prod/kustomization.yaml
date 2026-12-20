@@ -12,3 +12,4 @@ patches:
   - target: { kind: HTTPRoute, name: sample-app }
     patch: |
       - { op: replace, path: /spec/hostnames/0, value: app.prod.homedepot.localtest.me }
+      - { op: replace, path: /spec/parentRefs/0/sectionName, value: client-homedepot-prod }

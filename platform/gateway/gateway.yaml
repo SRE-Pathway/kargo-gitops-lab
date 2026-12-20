@@ -1,7 +1,8 @@
 # One Gateway for the whole cluster.
 #  - listener "platform": platform UIs (argocd/kargo/dex.localtest.me); only namespaces labelled platform=true may attach.
-#  - listener "client-<name>": one per client (added by scripts/new-client.sh); only that client's namespaces
-#    (label tenant=<name>) may attach, so one client can't publish on another client's hostnames.
+#  - listeners "client-<name>-<env>": three per client (added by scripts/new-client.sh). Only the namespace
+#    labelled tenant=<name>,env=<env> may attach, so no client can publish on another client's hostnames,
+#    and a client's dev namespace can't publish on its own prod hostnames either.
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -20,13 +21,33 @@ spec:
         namespaces:
           from: Selector
           selector: { matchLabels: { platform: "true" } }
-    - name: client-homedepot
+    - name: client-homedepot-dev
       protocol: HTTPS
       port: 443
-      hostname: "*.homedepot.localtest.me"
+      hostname: "*.dev.homedepot.localtest.me"
       tls:
         certificateRefs: [{ name: tls-homedepot }]
       allowedRoutes:
         namespaces:
           from: Selector
-          selector: { matchLabels: { tenant: homedepot } }
+          selector: { matchLabels: { tenant: homedepot, env: dev } }
+    - name: client-homedepot-stage
+      protocol: HTTPS
+      port: 443
+      hostname: "*.stage.homedepot.localtest.me"
+      tls:
+        certificateRefs: [{ name: tls-homedepot }]
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector: { matchLabels: { tenant: homedepot, env: stage } }
+    - name: client-homedepot-prod
+      protocol: HTTPS
+      port: 443
+      hostname: "*.prod.homedepot.localtest.me"
+      tls:
+        certificateRefs: [{ name: tls-homedepot }]
+      allowedRoutes:
+        namespaces:
+          from: Selector
+          selector: { matchLabels: { tenant: homedepot, env: prod } }
