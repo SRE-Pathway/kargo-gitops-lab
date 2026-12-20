@@ -1,0 +1,12 @@
+apiVersion: kargo.akuity.io/v1alpha1
+kind: ProjectConfig
+metadata:
+  name: homedepot
+  namespace: homedepot
+spec:
+  promotionPolicies:
+    - stageSelector: { name: dev }
+      autoPromotionEnabled: true     # merge to dev -> dev
+    - stageSelector: { name: stage }
+      autoPromotionEnabled: true     # merge to main -> stage
+    # prod: no policy = never automatic. The FDE promotes after the soak.

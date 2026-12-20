@@ -10,3 +10,4 @@ resources:
   - certificate-platform.yaml
   - service-nodeport.yaml
   - routes-platform.yaml
+  - routes-dex-kargo.yaml

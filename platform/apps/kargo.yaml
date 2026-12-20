@@ -1,0 +1,33 @@
+# Kargo: OIDC via Dex from the start, no shared admin password. TLS ends at the Gateway.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: kargo
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: platform
+  source:
+    repoURL: ghcr.io/akuity/kargo-charts
+    chart: kargo
+    targetRevision: 1.12.10
+    helm:
+      valuesObject:
+        api:
+          host: kargo.localtest.me
+          tls: { enabled: false, terminatedUpstream: true }
+          adminAccount: { enabled: false }
+          cabundle: { configMapName: lab-ca }   # trust the lab CA when talking to https://dex.localtest.me
+          oidc:
+            enabled: true
+            issuerURL: https://dex.localtest.me
+            clientID: kargo
+            cliClientID: kargo
+            admins:
+              claims:
+                email: [platform@lab]
+  destination: { server: https://kubernetes.default.svc, namespace: kargo }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [ServerSideApply=true]

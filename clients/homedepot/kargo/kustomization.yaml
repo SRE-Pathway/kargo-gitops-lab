@@ -1,0 +1,9 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+# Kargo objects for client homedepot. Project namespace = client name (apps live in homedepot-<env>).
+resources:
+  - project.yaml
+  - projectconfig.yaml
+  - warehouses.yaml
+  - promotiontask.yaml
+  - stages.yaml

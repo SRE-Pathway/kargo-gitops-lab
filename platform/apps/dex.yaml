@@ -1,0 +1,52 @@
+# Dex: the lab's identity provider. Built-in users only in Phase 1 (GitHub connector in Phase 2).
+# Every lab user's password is `lab-password` (a lab-only value, not a real secret).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dex
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: platform
+  source:
+    repoURL: https://charts.dexidp.io
+    chart: dex
+    targetRevision: 0.26.0
+    helm:
+      valuesObject:
+        resources:
+          requests: { cpu: 20m, memory: 32Mi }
+        config:
+          issuer: https://dex.localtest.me
+          storage:
+            type: kubernetes
+            config: { inCluster: true }
+          web: { http: 0.0.0.0:5556 }
+          enablePasswordDB: true
+          oauth2:
+            # password grant lets the verify scripts log in as each user without a browser
+            grantTypes: [authorization_code, refresh_token, password]
+            passwordConnector: local
+            skipApprovalScreen: true
+          staticClients:
+            - id: kargo
+              name: Kargo
+              public: true          # Kargo uses PKCE, no client secret
+              redirectURIs:
+                - https://kargo.localtest.me/login
+                - http://localhost/auth/callback
+            - id: argo-cd
+              name: Argo CD
+              secret: argo-cd-lab-secret   # lab-only; used from Lab 06
+              redirectURIs:
+                - https://argocd.localtest.me/auth/callback
+                - http://localhost:8085/auth/callback
+          staticPasswords:
+            - email: platform@lab
+              username: platform
+              userID: efed6a23-d720-47ab-8af1-d01d25b1cd3e
+              hash: "$2a$10$Clspno4xZMGmXSLXDtzG3OLykG9qo63IA/cg9rpoJLrV01vBe4wzq"
+  destination: { server: https://kubernetes.default.svc, namespace: dex }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
