@@ -4,3 +4,23 @@ metadata:
   name: eg
 spec:
   controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: envoy-proxy
+    namespace: envoy-gateway-system
+---
+# kind has no cloud load balancer. A ClusterIP Service gives the Gateway an address (so it reports
+# Programmed); laptop traffic arrives through our own gateway-nodeport Service instead.
+# Phase 2 (GKE) uses the GKE Gateway and doesn't need this.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: envoy-proxy
+  namespace: envoy-gateway-system
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      envoyService:
+        type: ClusterIP

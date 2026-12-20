@@ -16,3 +16,10 @@ assert_contains "$corefile" 'rewrite name regex (.*)\.localtest\.me gateway-node
 
 hp="$(yq '.nodes[0].extraPortMappings[] | select(.containerPort==30443) | .hostPort' "$ROOT/kind/cluster.yaml")"
 assert_eq 443 "$hp" "kind maps host 443 to nodePort 30443"
+
+# kind has no LoadBalancer: Envoy's own Service must be ClusterIP or the Gateway never gets an address
+# (PROGRAMMED=False) and Argo CD reports gateway-config as Progressing forever.
+ep="$(yq 'select(.kind=="GatewayClass") | .spec.parametersRef.name' <<<"$gw")"
+assert_eq "envoy-proxy" "$ep" "GatewayClass points at EnvoyProxy envoy-proxy"
+st="$(yq 'select(.kind=="EnvoyProxy" and .metadata.name=="envoy-proxy") | .spec.provider.kubernetes.envoyService.type' <<<"$gw")"
+assert_eq "ClusterIP" "$st" "Envoy Service is ClusterIP (no LoadBalancer in kind)"
