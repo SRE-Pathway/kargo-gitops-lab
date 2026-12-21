@@ -58,15 +58,14 @@ After the first `make up`, trust the CA in your login keychain, for HTTPS only. 
 security add-trusted-cert -r trustRoot -p ssl -k ~/Library/Keychains/login.keychain-db ~/.kargo-lab/ca.crt
 ```
 
-Open https://argocd.localtest.me and sign in as `admin`. Get the password with:
-
-```bash
-kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo
-```
+Open https://argocd.localtest.me, choose **Log in via Dex**, and sign in as `platform@lab` / `lab-password`.
+Argo CD's local `admin` account is disabled: everyone, the platform team included, signs in through Dex
+(installed by the platform apps a minute or two after `make up`).
 
 ## You should see
 
-- In Argo CD: `root`, `cert-manager`, `envoy-gateway` and `gateway-config`, all **Synced / Healthy**.
+- In Argo CD: `root` and the platform apps (`cert-manager`, `envoy-gateway`, `gateway-config`, `dex`, `kargo`, …), **Synced / Healthy**.
+  On the finished repo the tenant apps appear too; they're explained in Labs 04–05.
 - `kubectl get gateway -n gateway` shows `platform` with `PROGRAMMED True`.
 - `make verify LAB=01` prints three `PASS` lines. The second proves that a pod reaches Argo CD over the same HTTPS URL as your browser.
 

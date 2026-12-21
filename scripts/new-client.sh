@@ -12,6 +12,19 @@ while [ $# -gt 0 ]; do case "$1" in --fde) fde="${2:-}"; shift 2;; *) echo "$usa
 # <client>-stage must stay a valid namespace and hostname label; keep it short.
 [[ "$c" =~ ^[a-z]([a-z0-9-]{0,18}[a-z0-9])?$ ]] || { echo "refusing '$c': use a lowercase DNS label, max 20 chars" >&2; exit 1; }
 [ -e "$ROOT/clients/$c" ] && { echo "refusing '$c': clients/$c already exists" >&2; exit 1; }
+# The client name becomes a namespace, a Kargo Project and an Argo CD AppProject: never a system name,
+# and never something that collides with an existing client's namespaces (<client>-<env>), either way round.
+case "$c" in
+  default|platform|kargo|argocd|dex|gateway|cert-manager|envoy-gateway-system|kube-*|local-path-storage|kargo-*|argocd-*)
+    echo "refusing '$c': reserved name" >&2; exit 1;;
+esac
+for d in "$ROOT"/clients/*/; do
+  o="$(basename "$d")"; [ "$o" == "_template" ] && continue
+  for e in dev stage prod; do
+    [ "$c" == "$o-$e" ] && { echo "refusing '$c': collides with namespace $o-$e" >&2; exit 1; }
+    [ "$o" == "$c-$e" ] && { echo "refusing '$c': its namespace $c-$e is client $o" >&2; exit 1; }
+  done
+done
 gw="$ROOT/platform/gateway/gateway.yaml"
 yq -e ".spec.listeners[] | select(.name == \"client-$c-dev\")" "$gw" >/dev/null 2>&1 && { echo "refusing '$c': listener exists" >&2; exit 1; }
 

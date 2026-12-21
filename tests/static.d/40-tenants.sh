@@ -65,6 +65,9 @@ done
 assert_fails "new-client refuses an existing client" env LAB_ROOT="$tmp" bash "$ROOT/scripts/new-client.sh" cvs --fde a@b.lab
 assert_fails "new-client refuses a non-DNS name" env LAB_ROOT="$tmp" bash "$ROOT/scripts/new-client.sh" Bad_Name --fde a@b.lab
 assert_fails "new-client refuses _template" env LAB_ROOT="$tmp" bash "$ROOT/scripts/new-client.sh" _template --fde a@b.lab
+for bad in default platform kargo argocd dex gateway cert-manager kube-system envoy-gateway-system homedepot-dev cvs-prod; do
+  assert_fails "new-client refuses reserved/colliding name $bad" env LAB_ROOT="$tmp" bash "$ROOT/scripts/new-client.sh" "$bad" --fde a@b.lab
+done
 assert_fails "new-client refuses a client without an FDE" env LAB_ROOT="$tmp" bash "$ROOT/scripts/new-client.sh" acme
 
 # ApplicationSets: the real clients only

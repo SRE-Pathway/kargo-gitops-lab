@@ -38,7 +38,12 @@ To apply it now, promote the Freight the Stage already runs: in the UI, open the
 
 Stage `prod` asks for Freight from Warehouse `main` **through** Stage `stage`, with `requiredSoakTime: 30m`.
 - A release becomes promotable to prod only after it has run in stage, continuously, for 30 minutes.
-- Kargo blocks the promotion button, the CLI and the API alike; there's no "just this once".
+- Kargo blocks the promotion button, the CLI and the API alike.
+- **The one back door, closed:** Kargo also lets anyone who may promote to a Stage *manually approve* Freight for it,
+  and approved Freight skips the soak. Kargo has no separate permission for approving, so the platform adds an
+  admission policy (`platform/policies/no-prod-freight-approval.yaml`) that refuses any approval for `prod`.
+  There's no "just this once". For a real emergency the platform team removes the policy binding, acts, and lets
+  Argo CD restore it from git, which leaves an audit trail.
 - In the UI, the Freight shows in the prod column as not yet available. Once the 30 minutes are up it becomes selectable, and the FDE promotes it.
 
 ## Steps

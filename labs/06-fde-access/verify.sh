@@ -28,9 +28,13 @@ for c in "${CLIENTS[@]}"; do
   own="$(current_freight "$c" dev)"; assert_nonempty "$own" "$c dev has freight"
   s="$(code "$KT" POST "$KARGO_URL/v1beta1/projects/$c/stages/dev/promotions" "{\"freight\":\"$own\"}")"
   case "$s" in 2*) pass "$f: can promote in $c (HTTP $s)";; *) fail "$f: promote in own project $c returned $s";; esac
-  s="$(code "$KT" PUT "$KARGO_URL/v1beta1/projects/$c/stages/prod" '{}')"
-  denied "$s" || [ "$s" == "405" ] || fail "$f: editing Stage $c/prod returned $s"
-  pass "$f: can't edit Stage $c/prod (HTTP $s)"
+  # Pipeline changes go through git: the FDE can neither delete nor update a Stage through Kargo's API.
+  assert_eq "403" "$(code "$KT" DELETE "$KARGO_URL/v1beta1/projects/$c/stages/prod")" "$f: can't delete Stage $c/prod"
+  stage="$(kubectl -n "$c" get stage prod -o json | jq -c '{apiVersion, kind, metadata: {name: .metadata.name, namespace: .metadata.namespace}, spec: (.spec | .requestedFreight[0].sources.requiredSoakTime = "1m")}')"
+  s="$(curl -s -o /dev/null -w '%{http_code}' --cacert "$HOME/.kargo-lab/ca.crt" -X PUT -H "Authorization: Bearer $KT" \
+        -H 'Content-Type: application/yaml' --data-binary "$stage" "$KARGO_URL/v1beta1/resources")"
+  assert_eq "30m" "$(kubectl -n "$c" get stage prod -o jsonpath='{.spec.requestedFreight[0].sources.requiredSoakTime}')" "$f: can't shorten the prod soak via the API (HTTP $s)"
+  case "$s" in 2*) fail "$f: PUT /v1beta1/resources on Stage $c/prod returned $s";; esac
 
   # Approving Freight for prod would skip the soak (Kargo authorizes approve with the same promote verb).
   # The platform's ValidatingAdmissionPolicy refuses it for everyone.

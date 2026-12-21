@@ -33,6 +33,8 @@ browser ──► Kargo / Argo CD ──► Dex (dex.localtest.me) ──► sig
   `clients/<client>/` change; the model stays the same.
 
 The soak still applies to FDEs: Alice can promote to prod, but only Freight that has soaked 30 minutes in stage.
+She can't use **Manually approve** for prod to skip it either: the platform's admission policy refuses that, and the
+check proves it for every FDE.
 
 ## Steps
 
