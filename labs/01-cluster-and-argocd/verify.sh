@@ -11,8 +11,10 @@ assert_contains "$out" "ok" "argocd.localtest.me reachable from inside a pod (Co
 
 apps_ok() {
   local bad
-  bad="$(kubectl get applications -n argocd -o json | jq -r '.items[] | select(.status.sync.status!="Synced" or .status.health.status!="Healthy") | .metadata.name')"
-  [ -z "$bad" ] && [ "$(kubectl get applications -n argocd --no-headers | wc -l)" -ge 4 ]
+  # root + project "platform" only: client env apps (Lab 05+) legitimately wait for their first release.
+  local j; j="$(kubectl get applications -n argocd -o json | jq '[.items[] | select(.metadata.name=="root" or .spec.project=="platform")]')"
+  bad="$(jq -r '.[] | select(.status.sync.status!="Synced" or .status.health.status!="Healthy") | .metadata.name' <<<"$j")"
+  [ -z "$bad" ] && [ "$(jq length <<<"$j")" -ge 4 ]
 }
 eventually 600 10 -- apps_ok || { kubectl get applications -n argocd; fail "platform apps Synced/Healthy"; }
 pass "root + platform apps Synced/Healthy"
