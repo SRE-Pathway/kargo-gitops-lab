@@ -23,3 +23,11 @@ ep="$(yq 'select(.kind=="GatewayClass") | .spec.parametersRef.name' <<<"$gw")"
 assert_eq "envoy-proxy" "$ep" "GatewayClass points at EnvoyProxy envoy-proxy"
 st="$(yq 'select(.kind=="EnvoyProxy" and .metadata.name=="envoy-proxy") | .spec.provider.kubernetes.envoyService.type' <<<"$gw")"
 assert_eq "ClusterIP" "$st" "Envoy Service is ClusterIP (no LoadBalancer in kind)"
+
+# Sync-wave ordering: a route whose backend arrives in a later wave stays Degraded and blocks that wave forever.
+gwr="$(kubectl kustomize "$ROOT/platform/gateway" | yq -N 'select(.kind=="HTTPRoute") | .metadata.name' | sort | tr '\n' ' ')"
+assert_eq "argocd " "$gwr" "wave-1 gateway-config only routes Argo CD (installed before it)"
+w() { yq '.metadata.annotations["argocd.argoproj.io/sync-wave"]' "$ROOT/platform/apps/$1.yaml"; }
+assert_file "$ROOT/platform/apps/platform-routes.yaml" "platform-routes app exists"
+[ "$(w platform-routes)" -eq "$(w kargo)" ] && [ "$(w platform-routes)" -eq "$(w dex)" ] || fail "platform-routes must share dex/kargo's wave"
+pass "dex/kargo routes sync in the same wave as their backends"

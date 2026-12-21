@@ -1,0 +1,18 @@
+# Routes to Dex and Kargo sync in the same wave as those apps (2): a route with no backend yet is Degraded,
+# and a Degraded app in an earlier wave would block every later wave. Same wave = they settle together.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-routes
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/SRE-Pathway/kargo-gitops-lab.git
+    targetRevision: main
+    path: platform/routes
+  destination: { server: https://kubernetes.default.svc }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
