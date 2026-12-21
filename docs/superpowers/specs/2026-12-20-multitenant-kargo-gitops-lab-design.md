@@ -262,3 +262,37 @@ Each lab's README covers: goal, concepts (short), steps, "you should see…", wh
 
 - One GitOps repo means every client's Kargo token can write every client's folder. The fix is a GitOps repo per client, or a GitHub App with path rules.
 - A separate prod cluster (layout B), PR-based prod promotions as the default, verification with Argo Rollouts AnalysisTemplates, and promotion windows.
+
+## 8. Phase 2 amendments (decided 2026-12-20, after Phase 1 shipped)
+
+User decisions:
+- **Local and GKE run side by side**, from the same repo. Each is a *site*: `local` (domain `localtest.me`) and `gke`
+  (domain `platform.arwest.dev`). Release branches become `env/<site>/<client>/<env>`, so the two Kargo instances
+  never write the same branch. The local site migrates from `env/<client>/<env>` to `env/local/<client>/<env>`.
+- **A new, dedicated GCP project** holds GKE, Cloud DNS and Certificate Manager. Lab 08 deletes the whole project.
+- **FDE identities on GKE are GitHub teams** `SRE-Pathway/fde-homedepot`, `fde-verizon` and `fde-cvs`. For the lab the
+  user is the only member and rotates between teams to act as each client's FDE. Platform admin on GKE is the user's
+  GitHub login.
+
+Claude's calls (follow from the above):
+- **Site layout.** What differs per site lives in `sites/<site>` folders:
+  - `platform/sites/<site>/` is each cluster's app-of-apps root;
+  - `clients/<client>/sites/<site>/` composes the shared `tenant/` and `kargo/` with that site's patches
+    (domain, gateway, FDE claim type, NetworkPolicy gateway source, local-only certificate);
+  - `clients/<client>/app/overlays/<site>/<env>/` sets hostnames; the GKE `prod` overlay fills the `prod-pool` component.
+  - The PromotionTask gets var `site`; each site's `tenants` ApplicationSet sets it.
+- **The local kind cluster is the management plane.** Its Argo CD runs Crossplane and the GCP-side objects:
+  the GKE cluster, the Cloud DNS zone, ExternalDNS's Google service account, Certificate Manager certificates,
+  DNS authorizations and the certificate map. The GKE cluster runs the `gke` site platform (Argo CD, Dex,
+  Kargo, ExternalDNS, the GKE Gateway, tenants).
+- **Certificates:** Certificate Manager needs one DNS authorization per wildcard parent, so each client gets three
+  (`dev.<c>.platform.arwest.dev`, `stage.…`, `prod.…`), plus one for `platform.arwest.dev`. Crossplane writes the
+  authorization CNAMEs into the zone.
+- **Identity on GKE:** Dex with the GitHub connector only; no password users on a public URL. Kargo SA claims and the
+  Argo CD AppProject role use `groups: ["SRE-Pathway:fde-<client>"]`; platform admin maps the user's GitHub login.
+- **Automated checks on GKE** can't sign in through GitHub. The GKE verify proves the same isolation through
+  authorization queries (Kubernetes `SubjectAccessReview`s for each Kargo FDE ServiceAccount, and
+  `argocd admin settings rbac can` for each team), plus the pipeline, network and hostname checks over real HTTPS.
+  The browser walkthrough (switch teams, sign in, see one client) is a documented manual step.
+- **Gateway traffic source on GKE:** Google's front ends (`35.191.0.0/16`, `130.211.0.0/22`) replace the
+  `envoy-gateway-system` namespace in `allow-from-gateway`.
