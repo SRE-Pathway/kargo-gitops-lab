@@ -21,7 +21,7 @@ spec:
           value: cvs
         - name: ENVIRONMENT
           value: dev
-        image: ghcr.io/sre-pathway/sample-app:dev-8-5682b56
+        image: ghcr.io/sre-pathway/sample-app:dev-11-c6ba6dd
         name: app
         ports:
         - containerPort: 8080
