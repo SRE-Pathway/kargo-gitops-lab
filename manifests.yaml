@@ -21,7 +21,7 @@ spec:
           value: verizon
         - name: ENVIRONMENT
           value: stage
-        image: ghcr.io/sre-pathway/sample-app:0.1.3
+        image: ghcr.io/sre-pathway/sample-app:0.1.4
         name: app
         ports:
         - containerPort: 8080
