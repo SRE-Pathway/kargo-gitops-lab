@@ -1,0 +1,17 @@
+# Cluster guardrails the platform team owns (admission policies).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: platform-policies
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "2"
+spec:
+  project: platform
+  source:
+    repoURL: https://github.com/SRE-Pathway/kargo-gitops-lab.git
+    targetRevision: main
+    path: platform/policies
+  destination: { server: https://kubernetes.default.svc }
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }

@@ -32,6 +32,13 @@ for c in "${CLIENTS[@]}"; do
   denied "$s" || [ "$s" == "405" ] || fail "$f: editing Stage $c/prod returned $s"
   pass "$f: can't edit Stage $c/prod (HTTP $s)"
 
+  # Approving Freight for prod would skip the soak (Kargo authorizes approve with the same promote verb).
+  # The platform's ValidatingAdmissionPolicy refuses it for everyone.
+  rel="$(kubectl -n "$c" get freight -o json | jq -r '[.items[] | select(.origin.name=="main")] | sort_by(.metadata.creationTimestamp) | last | .metadata.name')"
+  s="$(code "$KT" POST "$KARGO_URL/v1beta1/projects/$c/freight/$rel/approve?stage=prod")"
+  case "$s" in 2*) fail "$f: approving $rel for prod returned $s (soak bypass)";; esac
+  assert_eq "" "$(kubectl -n "$c" get freight "$rel" -o jsonpath='{.status.approvedFor.prod}')" "$f: can't approve Freight for prod (HTTP $s), so the soak can't be skipped"
+
   # Argo CD
   apps="$(argocd_api "$AT" applications | jq -r '[.items[]?.metadata.name] | sort | join(" ")')"
   assert_eq "$c-dev $c-prod $c-stage" "$apps" "$f: Argo CD lists only $c's env apps"
