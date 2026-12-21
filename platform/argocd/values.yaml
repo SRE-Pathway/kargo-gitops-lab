@@ -24,6 +24,37 @@ configs:
         if obj.status.health.message ~= nil then hs.message = obj.status.health.message end
       end
       return hs
+    # One Gateway serves every client. Its health is the Gateway's own Programmed condition: a client listener
+    # waiting for its certificate (created by that client's tenant app, a later wave) must not block the platform.
+    # Per-listener problems still show on the Gateway's status (kubectl -n gateway get gateway platform -o yaml).
+    resource.customizations.health.gateway.networking.k8s.io_Gateway: |
+      hs = { status = "Progressing", message = "Waiting for the Gateway to be programmed" }
+      if obj.status ~= nil and obj.status.conditions ~= nil then
+        for _, c in ipairs(obj.status.conditions) do
+          if c.type == "Programmed" then
+            if c.status == "True" then
+              hs.status = "Healthy"
+              hs.message = c.message or ""
+              local bad = 0
+              if obj.status.listeners ~= nil then
+                for _, l in ipairs(obj.status.listeners) do
+                  for _, lc in ipairs(l.conditions or {}) do
+                    if lc.type == "Programmed" and lc.status ~= "True" then bad = bad + 1 end
+                  end
+                end
+              end
+              if bad > 0 then hs.message = bad .. " listener(s) not programmed yet (usually a client certificate still being issued)" end
+            elseif c.reason == "Pending" then
+              hs.status = "Progressing"
+              hs.message = c.message or ""
+            else
+              hs.status = "Degraded"
+              hs.message = c.message or ""
+            end
+          end
+        end
+      end
+      return hs
   repositories:
     envoy-gateway:
       name: envoy-gateway

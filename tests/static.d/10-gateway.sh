@@ -31,3 +31,8 @@ w() { yq '.metadata.annotations["argocd.argoproj.io/sync-wave"]' "$ROOT/platform
 assert_file "$ROOT/platform/apps/platform-routes.yaml" "platform-routes app exists"
 [ "$(w platform-routes)" -eq "$(w kargo)" ] && [ "$(w platform-routes)" -eq "$(w dex)" ] || fail "platform-routes must share dex/kargo's wave"
 pass "dex/kargo routes sync in the same wave as their backends"
+
+# The shared Gateway's health is the Gateway's own Programmed condition. Client listeners wait for certificates
+# that tenant apps create in a later wave; if Argo CD rolled those up, bootstrap would stop at wave 1.
+lua="$(yq '.configs.cm["resource.customizations.health.gateway.networking.k8s.io_Gateway"]' "$ROOT/platform/argocd/values.yaml")"
+assert_contains "$lua" 'Programmed' "Argo CD Gateway health uses the Gateway-level Programmed condition"
