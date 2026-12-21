@@ -24,7 +24,7 @@ for c in "${clients[@]}"; do
   done < <(cd "$ROOT/clients/_template" && find . -type f)
   pass "$c: identical to _template with __CLIENT__=$c __FDE__=$fde"
 
-  out="$(kubectl kustomize "$ROOT/clients/$c")" || fail "render clients/$c"
+  out="$(kubectl kustomize "$ROOT/clients/$c/sites/local")" || fail "render clients/$c/sites/local"
   assert_eq "-1" "$(yqd 'select(.kind=="Project") | .metadata.annotations["argocd.argoproj.io/sync-wave"]' <<<"$out")" "$c: Kargo Project sync-wave -1"
   assert_eq "$c" "$(yqd "select(.kind==\"Namespace\" and .metadata.name==\"$c\") | .metadata.labels.tenant" <<<"$out")" "$c: Kargo namespace labelled tenant=$c"
   assert_eq "" "$(yqd 'select(.kind=="Deployment" or .kind=="HTTPRoute") | .kind' <<<"$out")" "$c: app workloads are not in the tenant app (Kargo renders them)"
@@ -75,14 +75,17 @@ as="$(kubectl kustomize "$ROOT/platform/tenants")" || fail "render platform/tena
 for name in tenants tenant-envs; do
   gen="$(yq -N -o=json "select(.kind==\"ApplicationSet\" and .metadata.name==\"$name\") | .spec.generators[0]" <<<"$as")"
   dirs="$(jq -c '[.. | objects | select(has("directories")) | .directories[]] | sort_by(.path)' <<<"$gen")"
-  assert_eq '[{"path":"clients/*"},{"exclude":true,"path":"clients/_template"}]' "$dirs" "AppSet $name: clients/* minus _template"
+  assert_eq '[{"path":"clients/*/sites/local"},{"exclude":true,"path":"clients/_template/sites/local"}]' "$dirs" "AppSet $name: clients/*/sites/local minus _template"
 done
 envs="$(yq -N -o=json 'select(.metadata.name=="tenant-envs") | .spec.generators[0].matrix.generators' <<<"$as" | jq -c '[.[] | select(has("list")) | .list.elements[].env]')"
 assert_eq '["dev","stage","prod"]' "$envs" "AppSet tenant-envs: dev, stage, prod"
 t="$(yq -N -o=json 'select(.metadata.name=="tenant-envs") | .spec.template' <<<"$as")"
-assert_eq '{{.path.basename}}-{{.env}}' "$(jq -r .metadata.name <<<"$t")" "tenant-envs app name <client>-<env>"
-assert_eq '{{.path.basename}}:{{.env}}' "$(jq -r '.metadata.annotations["kargo.akuity.io/authorized-stage"]' <<<"$t")" "tenant-envs lets Stage <client>:<env> update it"
-assert_eq 'env/{{.path.basename}}/{{.env}}' "$(jq -r .spec.source.targetRevision <<<"$t")" "tenant-envs tracks env/<client>/<env>"
-assert_eq '{{.path.basename}}' "$(jq -r .spec.project <<<"$t")" "tenant-envs app in the client's own AppProject"
-assert_eq '{{.path.basename}}-{{.env}}' "$(jq -r .spec.destination.namespace <<<"$t")" "tenant-envs destination <client>-<env>"
+assert_eq '{{index .path.segments 1}}-{{.env}}' "$(jq -r .metadata.name <<<"$t")" "tenant-envs app name <client>-<env>"
+assert_eq '{{index .path.segments 1}}:{{.env}}' "$(jq -r '.metadata.annotations["kargo.akuity.io/authorized-stage"]' <<<"$t")" "tenant-envs lets Stage <client>:<env> update it"
+assert_eq 'env/local/{{index .path.segments 1}}/{{.env}}' "$(jq -r .spec.source.targetRevision <<<"$t")" "tenant-envs tracks env/local/<client>/<env>"
+assert_eq '{{index .path.segments 1}}' "$(jq -r .spec.project <<<"$t")" "tenant-envs app in the client's own AppProject"
+assert_eq '{{index .path.segments 1}}-{{.env}}' "$(jq -r .spec.destination.namespace <<<"$t")" "tenant-envs destination <client>-<env>"
+tt="$(yq -N -o=json 'select(.metadata.name=="tenants") | .spec.template' <<<"$as")"
+assert_eq '{{index .path.segments 1}}-tenant' "$(jq -r .metadata.name <<<"$tt")" "tenants app name <client>-tenant"
+assert_eq '{{.path.path}}' "$(jq -r .spec.source.path <<<"$tt")" "tenants app reads clients/<client>/sites/local"
 pass "40-tenants"

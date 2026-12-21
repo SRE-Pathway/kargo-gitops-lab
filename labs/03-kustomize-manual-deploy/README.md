@@ -10,7 +10,7 @@ clients/homedepot/
 ├── app/
 │   ├── base/                  # Deployment, Service, HTTPRoute: identical for every env
 │   ├── components/prod-pool/  # prod-only scheduling (empty on kind, filled on GKE)
-│   └── overlays/{dev,stage,prod}/
+│   └── overlays/local/{dev,stage,prod}/
 └── tenant/                    # namespaces + wildcard certificate for the client
 ```
 
@@ -34,8 +34,8 @@ clients/homedepot/
 
 1. Render each env and compare:
    ```bash
-   kubectl kustomize clients/homedepot/app/overlays/dev  > /tmp/dev.yaml
-   kubectl kustomize clients/homedepot/app/overlays/prod > /tmp/prod.yaml
+   kubectl kustomize clients/homedepot/app/overlays/local/dev  > /tmp/dev.yaml
+   kubectl kustomize clients/homedepot/app/overlays/local/prod > /tmp/prod.yaml
    diff /tmp/dev.yaml /tmp/prod.yaml
    ```
 2. Create the tenant (in Lab 05 an ApplicationSet does this for every client):

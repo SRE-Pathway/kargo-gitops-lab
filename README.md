@@ -6,7 +6,7 @@ dev → stage → (30-minute soak) → prod, and each client's FDE can see and p
 ```
 sample-app@dev  ──CI──► ghcr.io/sre-pathway/sample-app:dev-N-sha ─► Kargo ─auto─► <client>-dev
 sample-app@main ──CI──► ghcr.io/sre-pathway/sample-app:x.y.z     ─► Kargo ─auto─► <client>-stage ─(soak 30m, FDE promotes)─► <client>-prod
-Kargo renders each release into branch env/<client>/<env>; Argo CD deploys that branch.
+Kargo renders each release into branch env/local/<client>/<env>; Argo CD deploys that branch.
 ```
 
 ## Labs

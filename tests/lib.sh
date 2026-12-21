@@ -50,3 +50,7 @@ argocd_api() { # <token> <path> [curl args...]
   local t="$1" p="$2"; shift 2
   lab_curl -H "Authorization: Bearer $t" "$ARGOCD_URL/api/v1/$p" "$@"
 }
+
+# Sites: the same repo runs on several clusters. Each renders its own overlays and pushes its own branches.
+LAB_SITES="local"
+site_domain() { case "$1" in local) echo localtest.me;; gke) echo platform.arwest.dev;; *) return 1;; esac; }

@@ -1,4 +1,4 @@
-# One app per client per env. Each follows the branch only Kargo writes (env/<client>/<env>),
+# One app per client per env. Each follows the branch only Kargo writes (env/local/<client>/<env>),
 # lives in the client's own AppProject, and names the Kargo Stage allowed to update it.
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
@@ -15,8 +15,8 @@ spec:
               repoURL: https://github.com/SRE-Pathway/kargo-gitops-lab.git
               revision: main
               directories:
-                - path: clients/*
-                - path: clients/_template
+                - path: clients/*/sites/local
+                - path: clients/_template/sites/local
                   exclude: true
           - list:
               elements:
@@ -25,15 +25,15 @@ spec:
                 - env: prod
   template:
     metadata:
-      name: '{{.path.basename}}-{{.env}}'
+      name: '{{index .path.segments 1}}-{{.env}}'
       annotations:
-        kargo.akuity.io/authorized-stage: '{{.path.basename}}:{{.env}}'
+        kargo.akuity.io/authorized-stage: '{{index .path.segments 1}}:{{.env}}'
     spec:
-      project: '{{.path.basename}}'
+      project: '{{index .path.segments 1}}'
       source:
         repoURL: https://github.com/SRE-Pathway/kargo-gitops-lab.git
-        targetRevision: 'env/{{.path.basename}}/{{.env}}'
+        targetRevision: 'env/local/{{index .path.segments 1}}/{{.env}}'
         path: .
-      destination: { server: https://kubernetes.default.svc, namespace: '{{.path.basename}}-{{.env}}' }
+      destination: { server: https://kubernetes.default.svc, namespace: '{{index .path.segments 1}}-{{.env}}' }
       syncPolicy:
         automated: { prune: true, selfHeal: true }

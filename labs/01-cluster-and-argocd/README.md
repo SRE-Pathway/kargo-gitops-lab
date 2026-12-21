@@ -6,7 +6,7 @@ with Argo CD installing everything else from this Git repo.
 ## Concepts
 
 - **App of apps.** `scripts/up.sh` installs Argo CD with Helm, then applies one Application, `root`.
-  - `root` watches `platform/apps/`, and every file there is another Application: cert-manager, Envoy Gateway and so on.
+  - `root` watches `platform/sites/local/`, and every file there is another Application: cert-manager, Envoy Gateway and so on.
   - From now on, you add a component by committing a file, not by running `helm install`.
 - **Sync waves.** The annotation `argocd.argoproj.io/sync-wave` orders the apps:
   - cert-manager and Envoy Gateway (wave 0) come before the Gateway config that needs their CRDs (wave 1).

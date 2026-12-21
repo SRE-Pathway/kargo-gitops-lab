@@ -9,5 +9,5 @@ assert_eq '["freights","freights/status"]' "$(jq -c '[.spec.matchConstraints.res
 assert_contains "$(jq -r '[.spec.variables[].expression] | join(" ")' <<<"$pol")" "status.approvedFor" "policy inspects status.approvedFor"
 assert_eq "Fail" "$(jq -r '.spec.failurePolicy' <<<"$pol")" "policy fails closed"
 assert_eq '["Deny"]' "$(yq -N -o=json -I=0 'select(.kind=="ValidatingAdmissionPolicyBinding" and .spec.policyName=="no-prod-freight-approval") | .spec.validationActions' <<<"$out")" "binding denies"
-assert_file "$ROOT/platform/apps/platform-policies.yaml" "platform-policies app"
+assert_file "$ROOT/platform/sites/local/platform-policies.yaml" "platform-policies app"
 pass "60-policies"

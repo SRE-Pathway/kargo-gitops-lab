@@ -1,4 +1,4 @@
-# One app per client folder: namespaces, quotas, network policies, AppProject, certificate, Kargo pipeline.
+# One app per client, from clients/<client>/sites/local (this site's composition of tenant/ + kargo/): namespaces, quotas, network policies, AppProject, certificate, Kargo pipeline.
 # Adding clients/<name> (scripts/new-client.sh) is all it takes. _template never becomes a client.
 apiVersion: argoproj.io/v1alpha1
 kind: ApplicationSet
@@ -13,12 +13,12 @@ spec:
         repoURL: https://github.com/SRE-Pathway/kargo-gitops-lab.git
         revision: main
         directories:
-          - path: clients/*
-          - path: clients/_template
+          - path: clients/*/sites/local
+          - path: clients/_template/sites/local
             exclude: true
   template:
     metadata:
-      name: '{{.path.basename}}-tenant'
+      name: '{{index .path.segments 1}}-tenant'
     spec:
       project: platform
       source:

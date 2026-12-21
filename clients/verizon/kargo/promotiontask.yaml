@@ -1,5 +1,6 @@
-# Rendered-branch promotion: read the overlay from main, write plain manifests to env/<client>/<stage>.
-# main is only ever cloned (./src); the push goes from ./out to the env branch.
+# Rendered-branch promotion: read this site's overlay from main, write plain manifests to env/<site>/<client>/<stage>.
+# main is only ever cloned (./src); the push goes from ./out to the env branch. Each site (cluster) runs its own Kargo,
+# so each pushes only its own branches; clients/<client>/sites/<site> sets var site.
 apiVersion: kargo.akuity.io/v1alpha1
 kind: PromotionTask
 metadata:
@@ -7,6 +8,8 @@ metadata:
   namespace: verizon
 spec:
   vars:
+    - name: site
+      value: local
     - name: client
       value: verizon
     - name: gitopsRepo
@@ -20,7 +23,7 @@ spec:
         checkout:
           - branch: main
             path: ./src
-          - branch: env/${{ vars.client }}/${{ ctx.stage }}
+          - branch: env/${{ vars.site }}/${{ vars.client }}/${{ ctx.stage }}
             create: true
             path: ./out
     - uses: git-clear
@@ -29,13 +32,13 @@ spec:
     - uses: kustomize-set-image
       as: set-image
       config:
-        path: ./src/clients/${{ vars.client }}/app/overlays/${{ ctx.stage }}
+        path: ./src/clients/${{ vars.client }}/app/overlays/${{ vars.site }}/${{ ctx.stage }}
         images:
           - image: ${{ vars.imageRepo }}
             tag: ${{ imageFrom(vars.imageRepo).Tag }}
     - uses: kustomize-build
       config:
-        path: ./src/clients/${{ vars.client }}/app/overlays/${{ ctx.stage }}
+        path: ./src/clients/${{ vars.client }}/app/overlays/${{ vars.site }}/${{ ctx.stage }}
         outPath: ./out/manifests.yaml
     - uses: git-commit
       as: commit
@@ -45,7 +48,7 @@ spec:
     - uses: git-push
       config:
         path: ./out
-        targetBranch: env/${{ vars.client }}/${{ ctx.stage }}
+        targetBranch: env/${{ vars.site }}/${{ vars.client }}/${{ ctx.stage }}
     - uses: argocd-update
       config:
         apps:

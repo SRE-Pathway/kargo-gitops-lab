@@ -53,7 +53,7 @@ check proves it for every FDE.
    kubectl auth can-i get pods --as=alice@homedepot.lab -n cvs-dev          # no
    ```
 5. Onboard a fourth client with its FDE: `scripts/new-client.sh acme --fde dana@acme.lab`. Then add a Dex user for
-   `dana@acme.lab` in `platform/apps/dex.yaml` and push.
+   `dana@acme.lab` in `platform/sites/local/dex.yaml` and push.
 
 ## Check
 

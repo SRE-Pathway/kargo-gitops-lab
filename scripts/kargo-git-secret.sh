@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Gives Kargo Project <client> write access to the GitOps repo so it can push env/<client>/<env> branches.
+# Gives Kargo Project <client> write access to the GitOps repo so it can push env/local/<client>/<env> branches.
 # Usage: GITHUB_TOKEN=<fine-grained token: Contents read/write on kargo-gitops-lab only> scripts/kargo-git-secret.sh <client>
 # The token only ever lives in the cluster Secret; nothing is written to disk or git.
 set -euo pipefail

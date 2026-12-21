@@ -17,7 +17,7 @@ pass "tenant, dev and stage apps Synced/Healthy for: $CLIENTS"
 j="$(apps_json)"
 for c in $CLIENTS; do
   # prod has no branch until a client's first prod release; it must be healthy once the branch exists
-  if git ls-remote --exit-code --heads https://github.com/SRE-Pathway/kargo-gitops-lab.git "env/$c/prod" >/dev/null; then
+  if git ls-remote --exit-code --heads https://github.com/SRE-Pathway/kargo-gitops-lab.git "env/local/$c/prod" >/dev/null; then
     s="$(jq -r --arg a "$c-prod" '.items[] | select(.metadata.name==$a) | .status.sync.status + "/" + .status.health.status' <<<"$j")"
     assert_eq "Synced/Healthy" "$s" "$c-prod (released) Synced/Healthy"
   else

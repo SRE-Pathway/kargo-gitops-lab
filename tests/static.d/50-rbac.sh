@@ -7,7 +7,7 @@ declare -A FDE=([homedepot]=alice@homedepot.lab [verizon]=vic@verizon.lab [cvs]=
 
 for c in "${!FDE[@]}"; do
   f="${FDE[$c]}"
-  out="$(kubectl kustomize "$ROOT/clients/$c")" || fail "render clients/$c"
+  out="$(kubectl kustomize "$ROOT/clients/$c/sites/local")" || fail "render clients/$c/sites/local"
   j="$(yq -N -o=json -I=0 '.' <<<"$out" | jq -sc .)"
 
   assert_eq "" "$(jq -r '.[] | select(.kind=="RoleBinding" or .kind=="ClusterRoleBinding") | select(.roleRef.name=="kargo-admin" or .roleRef.name=="admin" or .roleRef.name=="cluster-admin") | .metadata.name' <<<"$j")" "$c: no binding to an admin role"
@@ -46,7 +46,7 @@ for c in "${!FDE[@]}"; do
 done
 
 # Dex knows every FDE; Argo CD gives nobody anything by default
-dex="$(yq -o=json '.spec.source.helm.valuesObject.config.staticPasswords' "$ROOT/platform/apps/dex.yaml")"
+dex="$(yq -o=json '.spec.source.helm.valuesObject.config.staticPasswords' "$ROOT/platform/sites/local/dex.yaml")"
 assert_eq "alice@homedepot.lab carl@cvs.lab platform@lab vic@verizon.lab" "$(jq -r '[.[].email] | sort | join(" ")' <<<"$dex")" "Dex users"
 assert_eq "4" "$(jq '[.[].userID] | unique | length' <<<"$dex")" "Dex userIDs are unique"
 av="$ROOT/platform/argocd/values.yaml"

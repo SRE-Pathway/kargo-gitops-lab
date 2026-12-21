@@ -10,7 +10,7 @@ spec:
   source:
     repoURL: https://github.com/SRE-Pathway/kargo-gitops-lab.git
     targetRevision: main
-    path: clients/homedepot/app/overlays/dev
+    path: clients/homedepot/app/overlays/local/dev
   destination: { server: https://kubernetes.default.svc, namespace: homedepot-dev }
   syncPolicy:
     automated: { prune: true, selfHeal: true }

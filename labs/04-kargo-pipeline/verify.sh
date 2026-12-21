@@ -66,8 +66,8 @@ eventually 300 10 -- bash -c "curl -fsS --cacert ~/.kargo-lab/ca.crt $(url prod)
 pass "prod runs $new"
 
 # 5. releases live on env branches; main never gets a Kargo commit
-heads="$(git ls-remote --heads https://github.com/SRE-Pathway/kargo-gitops-lab.git 'env/homedepot/*' | awk '{print $2}' | sort | tr '\n' ' ')"
-assert_eq "refs/heads/env/homedepot/dev refs/heads/env/homedepot/prod refs/heads/env/homedepot/stage " "$heads" "rendered branches exist"
+heads="$(git ls-remote --heads https://github.com/SRE-Pathway/kargo-gitops-lab.git 'env/local/homedepot/*' | awk '{print $2}' | sort | tr '\n' ' ')"
+assert_eq "refs/heads/env/local/homedepot/dev refs/heads/env/local/homedepot/prod refs/heads/env/local/homedepot/stage " "$heads" "rendered branches exist"
 git -C "$ROOT" fetch -q origin main
 k="$(git -C "$ROOT" log origin/main --format='%an %ae' | grep -ci kargo || true)"
 assert_eq "0" "$k" "main has no Kargo commits"

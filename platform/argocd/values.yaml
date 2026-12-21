@@ -73,4 +73,4 @@ configs:
     policy.csv: |
       g, platform@lab, role:admin
 dex:
-  enabled: false                   # Argo CD uses the shared Dex (platform/apps/dex.yaml)
+  enabled: false                   # Argo CD uses the shared Dex (platform/sites/local/dex.yaml)

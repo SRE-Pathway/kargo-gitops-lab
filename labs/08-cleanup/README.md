@@ -15,7 +15,7 @@ That's the only thing running. What stays behind, and how to remove each:
 | CA files `~/.kargo-lab/` (`ca.key` is private to you) | `rm -rf ~/.kargo-lab` |
 | DNS override for `localtest.me` (only if you added it) | `sudo rm /etc/resolver/localtest.me` |
 | Kargo's fine-grained GitHub token | revoke it at https://github.com/settings/personal-access-tokens |
-| Rendered branches `env/<client>/<env>` | `git push origin --delete $(git ls-remote --heads origin 'env/*' \| awk '{print $2}' \| sed 's#refs/heads/##')` |
+| Rendered branches `env/local/<client>/<env>` | `git push origin --delete $(git ls-remote --heads origin 'env/local/*' \| awk '{print $2}' \| sed 's#refs/heads/##')` |
 | Images in GHCR | package settings → **Delete this package** (https://github.com/orgs/SRE-Pathway/packages/container/package/sample-app) |
 | The repos | `gh repo delete SRE-Pathway/kargo-gitops-lab` and `gh repo delete SRE-Pathway/sample-app` (irreversible) |
 

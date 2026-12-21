@@ -13,8 +13,8 @@ clients/<client>/         = _template with the name filled in (scripts/new-clien
   app/                    base + overlays (read by Kargo when it renders a release)
 
 platform/tenants/
-  tenants      ApplicationSet: clients/* (minus _template) -> app <client>-tenant  (path clients/<client>)
-  tenant-envs  ApplicationSet: clients/* x [dev,stage,prod] -> app <client>-<env> (branch env/<client>/<env>)
+  tenants      ApplicationSet: clients/*/sites/local (minus _template) -> app <client>-tenant  (path clients/<client>/sites/local)
+  tenant-envs  ApplicationSet: clients/*/sites/local x [dev,stage,prod] -> app <client>-<env> (branch env/local/<client>/<env>)
 ```
 
 Two generators see the same folders, so adding a folder is the whole onboarding.
@@ -49,7 +49,7 @@ The fix is a GitOps repo, or at least a token, per client. Phase 2 discusses it.
    The env apps need the client's AppProject, which the tenant app creates. If `tenant-envs` reports
    `references project … which does not exist`, nudge it once the projects exist:
    `kubectl -n argocd annotate applicationset tenant-envs argocd.argoproj.io/application-set-refresh=true --overwrite`.
-   `<client>-prod` shows `Unknown` until the client's first prod release creates `env/<client>/prod`.
+   `<client>-prod` shows `Unknown` until the client's first prod release creates `env/local/<client>/prod`.
 3. Give each new Kargo Project its git credential. Reuse the token you gave Home Depot, without printing it:
    ```bash
    for c in verizon cvs; do
